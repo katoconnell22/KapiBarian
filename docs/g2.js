@@ -29,7 +29,7 @@ const Q = new URLSearchParams(location.search);
 const ORDER = ['TH', 'LR', 'EL'];
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', done: {}, stars: {}, cards: [], results: [], heroes: [], lastStars: null, boss: {}, suit: false, pieces: [] };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
+const ui = createUI(st); ui.sfx.preloadMusic(['opening', 'suit', 'flying', 'phone_dive', 'inside_the_phone', 'critical_attack', 'defeat', 'celebration', 'livestream']); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 'g2', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });

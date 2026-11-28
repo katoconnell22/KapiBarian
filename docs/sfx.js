@@ -94,6 +94,10 @@ function ambience() {
    music(null)               fades the track out (the built-in tune comes back)
    sting('critical_attack')  plays a short one-off over everything, and dips the track under it
    A missing file just stays quiet. Volume follows the sound setting. */
+/* 28 Nov: each page warms up its own tracks so they start without a delay */
+const CACHE = {};
+export function preloadMusic(names) { names.forEach(n => { if (!CACHE[n]) { const a = new Audio(base + n + '.mp3'); a.preload = 'auto'; a.load(); CACHE[n] = a; } }); }
+sfx.preloadMusic = preloadMusic;
 let cur = null, want = null; const VOL = 0.38, base = 'assets/music/';
 const TRACK_VOL = { rain: 0.4, bank: 0.32, inside_the_booth: 0.32, livestream: 0.45 };
 function musicVol() { if (cur) cur.a.volume = settings.sound ? cur.v : 0; }
@@ -104,16 +108,17 @@ export function music(name, o = {}) {
   const old = cur; cur = null;
   if (old) fade(old.a, 0, o.fadeOut ?? 900, () => { old.a.pause(); });
   if (!name) { if (amb) amb.gain.value = 0.05; return; }
-  const a = new Audio(base + name + '.mp3'); a.loop = o.loop ?? true; a.volume = 0; a.preload = 'auto';
+  const a = CACHE[name] || new Audio(base + name + '.mp3'); delete CACHE[name]; a.currentTime = 0; a.loop = o.loop ?? true; a.volume = 0; a.preload = 'auto';
   const v = (o.vol ?? TRACK_VOL[name] ?? VOL); cur = { name, a, v };
   if (amb) amb.gain.value = 0;
   a.onerror = () => { if (cur && cur.a === a) { cur = null; if (amb) amb.gain.value = 0.05; } };
   a.onended = () => { if (cur && cur.a === a) { cur = null; if (amb) amb.gain.value = 0.05; } };
   const p = a.play(); if (p && p.catch) p.catch(() => { if (cur && cur.a === a) cur = null; });   /* before the first tap: unlock() starts it */
-  fade(a, settings.sound ? v : 0, o.fadeIn ?? 1200);
+  fade(a, settings.sound ? v : 0, o.fadeIn ?? 350);   /* 28 Nov: quicker start */
 }
-export function sting(name, vol = 0.8) {
+export function sting(name, vol = 0.8, maxS = 0) {
   if (!settings.sound) return; const a = new Audio(base + name + '.mp3'); a.volume = vol;
+  if (maxS) setTimeout(() => fade(a, 0, 300, () => { a.pause(); a.onended && a.onended(); }), maxS * 1000);
   if (cur) { const c = cur; fade(c.a, c.v * 0.25, 250); a.onended = () => { if (cur === c && settings.sound) fade(c.a, c.v, 700); }; }
   const p = a.play(); if (p && p.catch) p.catch(() => { });
 }

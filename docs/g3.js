@@ -29,7 +29,7 @@ const ORDER = CASES.map(c => c.id);
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', done: {}, stars: {}, cards: [], results: [], heroes: [], lastStars: null, boss: {}, suit: false, pieces: [], fps: [] };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
+const ui = createUI(st); ui.sfx.preloadMusic(['livestream', 'clone', 'opening', 'scheme_bunny', 'rain', 'inside_the_booth', 'shrinking', 'celebration']); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 'g3', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });
@@ -1458,6 +1458,7 @@ async function checkpoint() {
   const cageIn = [];   // what is in the cage now
   const SLOTS = [[0, 0], ...[0, 1, 2, 3, 4, 5].map(i => [Math.sin(i / 6 * 6.283) * 0.3, Math.cos(i / 6 * 6.283) * 0.3]), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.sin((i + 0.5) / 8 * 6.283) * 0.58, Math.cos((i + 0.5) / 8 * 6.283) * 0.58])];
   const toCage = async (o, ms = 650) => {
+    if (ms) ui.sfx.sting('shrinking', 0.7, 2.6);   /* 28 Nov: shrink sound into the cage */
     for (let i = cageIn.length - 1; i >= 0; i--) if (!cageIn[i].parent) cageIn.splice(i, 1);
     const taken = new Set(cageIn.map(x => x.userData.slot)); let sl = 0; while (taken.has(sl) && sl < SLOTS.length - 1) sl++;
     o.userData.slot = sl; o.userData.inCage = true; cageIn.push(o);
@@ -1907,7 +1908,7 @@ async function checkpoint() {
   cageIn.forEach(o => opac(o, 1));
   await ui.say([{ text: 'ตัวปลอมทุกตัวในกรงกระพริบพร้อมกัน... แล้วสัญญาณสีม่วงก็พุ่งขึ้นฟ้า ไปทางชายเมือง' }]);
   await ui.wipeIn(); showDesk(true); [booth3.cardA, booth3.cardB].forEach(c => c.visible = false); await ui.wipeOut();
-  ui.sfx.music('shrinking', { fadeIn: 300 }); const gl = document.createElement('div'); gl.className = 'hijack tiny'; { const [x, y, w, h] = rectOf(booth3.tv); Object.assign(gl.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
+  ui.sfx.music('scheme_bunny', { fadeIn: 300 }); const gl = document.createElement('div'); gl.className = 'hijack tiny'; { const [x, y, w, h] = rectOf(booth3.tv); Object.assign(gl.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
   gl.innerHTML = `<div class="tv-room"><i></i><i></i><i></i><i></i><img src="${bunImg('worried')}" alt=""></div><b>● LIVE · BUNNELIUS TV</b>`; d.appendChild(gl); ui.sfx.lose();
   await wait(1600);
   await ui.say([{ text: 'เสียงกระซิบแผ่ว ๆ จากจอ: "...พวกเขาลืมฉันไปแล้ว"' }]);   // no portrait: the big avatar would spoil the tiny reveal

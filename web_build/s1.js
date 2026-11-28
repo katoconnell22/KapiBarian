@@ -14,7 +14,7 @@ import { track, trackLive } from './tracker.js';
 const $ = s => document.querySelector(s);
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', pov: false, flex: false };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
+const ui = createUI(st); ui.sfx.preloadMusic(['opening']); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 's1', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });

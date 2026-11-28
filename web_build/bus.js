@@ -8,7 +8,7 @@ import { createUI } from './ui.js';
 import { devPanel } from './dev.js';
 
 const $ = s => document.querySelector(s);
-const ui = createUI({ lock: true }); ui.sfx.music('bus');   /* 28 Nov music */
+const ui = createUI({ lock: true }); ui.sfx.preloadMusic(['bus']); ui.sfx.music('bus');   /* 28 Nov music */
 const DUR = 5.0;
 const HOLD = new URLSearchParams(location.search).get('k');   // test hook: freeze the timeline
 let name = 'คาปี้'; try { name = localStorage.getItem('kapi_name') || name; } catch (e) { }
