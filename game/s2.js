@@ -557,8 +557,8 @@ const ROOMS = {
   bank: { c: IN, out: [BANK.door[0] + 1.3, BANK.door[1]], outRy: Math.PI / 2, who: 'barami' },
   kitchen: { c: KIT, out: [MDOOR[0] + 1.2, MDOOR[1]], outRy: Math.PI / 2, who: 'manao' },
 };
-async function enterRoom(k) { if (st.lock) return; const R = ROOMS[k].c; st.lock = true; ui.sfx.click(); await ui.wipeIn(); st.inside = k; player.position.set(R.x + 2.6, 0, R.z + 1.9); player.rotation.y = -Math.PI * 0.75; camT.copy(player.position); camera.position.set(R.x + 1.3, 4.3, R.z + 7.0); lookCur.set(R.x + 1.5, 1.2, -0.8); await ui.wipeOut(); st.lock = false; log('room_in', { room: k }); }
-async function exitRoom() { if (st.lock || !st.inside) return; const o = ROOMS[st.inside]; st.lock = true; ui.sfx.click(); await ui.wipeIn(); st.inside = false; player.position.set(o.out[0], 0, o.out[1]); player.rotation.y = o.outRy; camT.copy(player.position); camera.position.set(camT.x, 9, camT.z + 9.6); lookCur.set(camT.x, 0.6, camT.z - 0.4); await ui.wipeOut(); st.lock = false; }
+async function enterRoom(k) { if (st.lock) return; const R = ROOMS[k].c; st.lock = true; ui.sfx.click(); if (k === 'bank') ui.sfx.music('bank'); await ui.wipeIn(); st.inside = k; player.position.set(R.x + 2.6, 0, R.z + 1.9); player.rotation.y = -Math.PI * 0.75; camT.copy(player.position); camera.position.set(R.x + 1.3, 4.3, R.z + 7.0); lookCur.set(R.x + 1.5, 1.2, -0.8); await ui.wipeOut(); st.lock = false; log('room_in', { room: k }); }
+async function exitRoom() { if (st.lock || !st.inside) return; const o = ROOMS[st.inside]; st.lock = true; ui.sfx.click(); ui.sfx.music('village'); await ui.wipeIn(); st.inside = false; player.position.set(o.out[0], 0, o.out[1]); player.rotation.y = o.outRy; camT.copy(player.position); camera.position.set(camT.x, 9, camT.z + 9.6); lookCur.set(camT.x, 0.6, camT.z - 0.4); await ui.wipeOut(); st.lock = false; }
 // Baramee stands behind the bank counter, so give him a longer talk range
 if (POI.barami) POI.barami.r = 2.6;
 POI.kitDoor = { at: new THREE.Vector3(MDOOR[0] + 0.4, 0, MDOOR[1]), label: 'บ้านแม่มะนาว', act: () => enterRoom('kitchen'), top: () => new THREE.Vector3(MDOOR[0], 3.2, MDOOR[1]), btn: 'เข้า', r: 1.8, door: true };
@@ -1038,6 +1038,7 @@ async function backToYuzu() {
   st.lock = false; hud(); ui.toast('กลับไปหา<b>ยายยูซุ</b>ที่บ่อน้ำร้อน 🍊', 3500);
 }
 async function ending() {
+  ui.sfx.music('celebration');
   st.phase = 'end'; st.lock = true; hud(); ctl.show(false); log('round_end', { round: 2 });
   // everyone gathers at the hot spring (storyboard S5)
   const spots = { yuzu: [0.4, 4.4], manao: [-1.6, 5.1], bingsu: [3.6, 6.2], barami: [-2.8, 6.3] };
@@ -1126,7 +1127,7 @@ async function arrival() {
   shot([8.0, 3.2, 15.8], [1.5, 1.4, 21.6], 1.5);
   await ui.wipeOut();
   await driveBus(-40, 2.8, 3.2);
-  ui.sfx.pop(); busKapi.visible = false; player.position.set(3.4, 0, 21.0); player.rotation.y = Math.PI; player.visible = true;
+  ui.sfx.music('village'); ui.sfx.pop(); busKapi.visible = false; player.position.set(3.4, 0, 21.0); player.rotation.y = Math.PI; player.visible = true;
   await wait(700);
   await driveBus(2.8, 60, 2.6); bus.visible = false;
   await ui.say([{ text: 'รถเมล์สาย 70 จอดส่งที่ป้ายหน้าหมู่บ้านบึงคาปี้ แดดยามบ่ายอบอุ่นกำลังดี' }, { who: 'me', text: 'ถึงแล้ว! หมู่บ้านบึงคาปี้', mood: 'happy', emo: '♪' }]);
@@ -1195,4 +1196,4 @@ async function devJump(j) {
   if (j === 'report') return showReport();
 }
 devPanel();
-$('#loading').addEventListener('click', () => { $('#loading').remove(); JUMP ? devJump(JUMP) : skip ? quickStart() : arrival(); }, { once: true });
+$('#loading').addEventListener('click', () => { $('#loading').remove(); ui.sfx.music(JUMP || skip ? 'village' : 'bus'); JUMP ? devJump(JUMP) : skip ? quickStart() : arrival(); }, { once: true });

@@ -493,4 +493,4 @@ async function devJump(j) {
   intro();
 }
 devPanel();
-$('#loading').addEventListener('click', () => { $('#loading').remove(); JUMP ? devJump(JUMP) : intro(); }, { once: true });
+$('#loading').addEventListener('click', () => { $('#loading').remove(); ui.sfx.music('opening'); JUMP ? devJump(JUMP) : intro(); }, { once: true });

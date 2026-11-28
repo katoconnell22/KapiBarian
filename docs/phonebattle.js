@@ -311,7 +311,7 @@ export function createPhoneBattle(o) {
         spotOff(); clearLines(); $('#pbCmds').innerHTML = ''; q('');
         clearFx(); S.focus = Math.min(3, S.focus + (T.type === 'fog' ? 0 : 1)); st.vhp -= 100 / F.turns.length;
         await fxHit(100 / F.turns.length, !!r.first_try);
-        if (F.boss && T === F.turns[F.turns.length - 1]) await banner('cut', 'ALL-OUT ATTACK!', 'จับเสียงปลอมได้แล้ว!');
+        if (F.boss && T === F.turns[F.turns.length - 1]) { o.ui.sfx.sting && o.ui.sfx.sting('critical_attack'); } if (F.boss && T === F.turns[F.turns.length - 1]) await banner('cut', 'ALL-OUT ATTACK!', 'จับเสียงปลอมได้แล้ว!');
         else if (T.type === 'shield') { await banner('weak', 'WEAK!', 'โล่แตก! 1 MORE'); }
         else await banner('cut', r.first_try ? 'ALL CLEAR!' : 'HIT!', r.first_try ? 'อ่านเข้าใจตั้งแต่ครั้งแรก!' : 'เข้าใจแล้ว!');
         bars(st.vhp);

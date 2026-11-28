@@ -724,6 +724,7 @@ async function runQuest(hid) {
 }
 
 async function loseFight(hid) {
+  ui.sfx.sting('defeat');
   log('quest_lost', { hero: hid });
   arenaFx.exit(); const c = CL[hid].obj.position;
   await ui.wipeIn(); gloom(true); ui.sfx.lose(); shot([c.x + 2.6, 2.4, c.z + 4.6], [c.x, 1.3, c.z], 50); await ui.wipeOut();
@@ -768,6 +769,7 @@ async function cutIn(big, small) {
   document.body.appendChild(c); ui.sfx.whoosh(); await wait(1500); c.classList.add('out'); await wait(300); c.remove();
 }
 async function diveIn() {
+  ui.sfx.music(null, { fadeOut: 300 }); ui.sfx.sting('phone_dive'); setTimeout(() => ui.sfx.music('inside_the_phone'), 2600);
   // in front of the grandmas: Yuzu's own phone powers up and Kapi shrinks into it, with real effects
   const P0 = player.position.clone();
   diveFx.on = true; const ph = diveFx.portal = makePortal(); const pp = ph.position.clone();
@@ -821,6 +823,7 @@ async function diveIn() {
   tn.classList.add('out'); setTimeout(() => tn.remove(), 400);
 }
 async function popOut() {
+  ui.sfx.music(null);
   // Kapi tumbles out of Yuzu's phone; she sits dazed with stars, yuzu everywhere, Op and Tao staring
   const Y = CL.TH.obj; Y.rotation.x = -0.35; Y.position.y = -0.18; CL.TH.ry0 = 2.4; Y.rotation.y = 2.4;
   for (let i = 0; i < 3; i++) { const sm = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: '#FFE08A' })); scene.add(sm); diveFx.stars.push(sm); }
@@ -900,6 +903,7 @@ $('#setBtn').onclick = () => { if (!st.lock) ui.openSettings(); };
 // ---------- intro (storyboard: boss gives the super suit, fake news reaches the phone, super GPS) ----------
 // the transformation: a full-screen hero sequence (like a magical-girl / tokusatsu henshin)
 async function transformSeq(power) {
+  ui.sfx.music('suit', { fadeIn: 300 });
   const plainImg = portrait({ kapi: true }, { side: 'L', mood: 'happy', key: 'me' });
   const suitImg = portrait(SUIT, { side: 'L', mood: 'surprised', key: 'me_suit' });
   const parts = [['suit', 'ชุดซูเปอร์สูท']];   // one suit, one power: PHONE DIVE (the old gloves, boots and cape are gone)
@@ -961,6 +965,7 @@ async function eotmOpening() {
   await ui.wipeIn();
 }
 async function intro() {
+  ui.sfx.music('opening');   /* 28 Nov music */
   st.phase = 'intro'; st.lock = true;
   const bossHome = boss.position.clone();
   await eotmOpening();
@@ -1009,7 +1014,7 @@ async function intro() {
   ui.sfx.good(); await wait(500);
   await ui.say([{ who: 'me', text: 'รับทราบ! ไปหยุดยายยูซุที่ป้ายรถเมล์!', mood: 'happy', emo: '!' }]);
   // no lift today: Mr. Monkey throws the window open and Kapi flies out like a real hero
-  await ui.wipeIn();
+  await ui.wipeIn(); ui.sfx.music('flying');
   const WX = OF.x - 3.65, WZ = OF.z - 6;   // the free strip of window to the right of the boss's desk (nothing in the way)
   boss.position.set(WX + 0.85, 0, WZ + 0.85); boss.rotation.y = -Math.PI * 0.8;
   player.position.set(WX - 0.15, 0, WZ + 1.5); player.rotation.y = Math.PI;   // straight in front of the window: nothing between Kapi and the glass
@@ -1070,6 +1075,7 @@ async function gpsShots(ids) {
   camShot = null;
 }
 function startExplore() {
+  ui.sfx.music(null);   /* the city: the game's own light tune */
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
   ui.toast('เดินไปหายายยูซุ แล้วกดปุ่มคุย', 3500);
 }
@@ -1081,6 +1087,7 @@ async function talkBoss() {
 
 // ---------- finale: thanks, reputation, report to the boss (boss stage), then the hack ----------
 async function finale() {
+  ui.sfx.music('celebration');
   st.phase = 'end'; st.lock = true; hud(); ctl.show(false); $('#hud-tr').classList.add('hidden'); $('#toast').classList.add('hidden');
   await ui.wipeIn();
   diveFx.stars.forEach(m => scene.remove(m)); diveFx.stars = []; diveFx.on = false;
@@ -1129,6 +1136,7 @@ async function bossB2() {
   }
 }
 async function hack() {
+  ui.sfx.music('livestream', { fadeIn: 200 });
   const ov = document.createElement('div'); ov.id = 'hack';
   ov.innerHTML = `<div class="gl">ERROR · ระบบถูกเจาะ!</div><img class="botface" src="${botImg('neutral')}" alt="">`; document.body.appendChild(ov);
   ui.sfx.bad(); await wait(900); ui.sfx.bad();

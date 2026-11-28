@@ -36,7 +36,7 @@ devPanel();
 // secret: tap the logo 5 times to turn developer mode on
 { let n = 0, t = 0; document.querySelector('.logo').addEventListener('click', () => { const now = Date.now(); n = now - t < 1500 ? n + 1 : 1; t = now; if (n >= 5) { try { localStorage.setItem('kapi_dev', '1'); } catch (e) { } location.reload(); } }); }
 const st = { lock: false };
-const ui = createUI(st);
+const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov music */
 document.getElementById('wipe').classList.add('open');
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } };
 const go = async url => { await ui.wipeIn(); location.href = url; };

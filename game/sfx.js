@@ -2,7 +2,7 @@
 let ctx = null, master = null, amb = null;
 const prefs = (() => { try { return JSON.parse(localStorage.getItem('kapi_prefs') || '{}'); } catch (e) { return {}; } })();
 export const settings = { sound: prefs.sound ?? true, big: prefs.big ?? false };
-export function saveSettings() { try { localStorage.setItem('kapi_prefs', JSON.stringify(settings)); } catch (e) { } applyText(); if (master) master.gain.value = settings.sound ? 0.5 : 0; }
+export function saveSettings() { try { localStorage.setItem('kapi_prefs', JSON.stringify(settings)); } catch (e) { } applyText(); if (master) master.gain.value = settings.sound ? 0.5 : 0; musicVol(); }
 export function applyText() { document.documentElement.classList.toggle('bigtext', !!settings.big); }
 applyText();
 
@@ -11,6 +11,7 @@ export function unlock() {
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   master = ctx.createGain(); master.gain.value = settings.sound ? 0.5 : 0; master.connect(ctx.destination);
   ambience();
+  if (want && !cur) music(want.name, want.o);   /* a track asked for before the first tap starts now */
 }
 function tone(f, d = 0.08, type = 'sine', v = 0.15, when = 0, slide = 0) {
   if (!ctx) return;
@@ -77,10 +78,40 @@ function ambience() {
   const tense = /g3/.test(location.pathname);
   if (!tense) {
     const sc = [262, 294, 330, 392, 440, 523, 587]; const chords = [[131, 196], [110, 165], [147, 220], [98, 147]]; let k = 0;
-    setInterval(() => { if (!settings.sound) return; chords[k % 4].forEach(n => tone(n, 3.5, 'sine', 0.02)); for (let i = 0; i < 4; i++) tone(sc[(k * 2 + i * 3) % 7] * (Math.random() < 0.3 ? 2 : 1), 1.4, 'triangle', 0.012, 0.6 + i * 0.9); k++; }, 4200);
+    setInterval(() => { if (!settings.sound || cur) return; chords[k % 4].forEach(n => tone(n, 3.5, 'sine', 0.02)); for (let i = 0; i < 4; i++) tone(sc[(k * 2 + i * 3) % 7] * (Math.random() < 0.3 ? 2 : 1), 1.4, 'triangle', 0.012, 0.6 + i * 0.9); k++; }, 4200);
     return;
   }
   amb.gain.value = 0.03; let b = 0;
   const bass = [110, 110, 103.8, 98];
-  setInterval(() => { if (!settings.sound) return; const n = bass[Math.floor(b / 8) % 4]; tone(n, 0.18, 'sawtooth', 0.035); if (b % 2) tone(n * 2, 0.08, 'square', 0.012); if (b % 8 === 0) [220, 261.6, 311.1].forEach((f, i) => tone(f * (b % 16 ? 1 : 1.06), 0.5, 'triangle', 0.014, i * 0.04)); b++; }, 260);
+  setInterval(() => { if (!settings.sound || cur) return; const n = bass[Math.floor(b / 8) % 4]; tone(n, 0.18, 'sawtooth', 0.035); if (b % 2) tone(n * 2, 0.08, 'square', 0.012); if (b % 8 === 0) [220, 261.6, 311.1].forEach((f, i) => tone(f * (b % 16 ? 1 : 1.06), 0.5, 'triangle', 0.014, i * 0.04)); b++; }, 260);
 }
+
+/* ---------- 28 Nov: real music tracks (assets/music/*.mp3) ----------
+   music('village')          loops a track, cross-fading from the one before (the built-in tune goes quiet)
+   music(null)               fades the track out (the built-in tune comes back)
+   sting('critical_attack')  plays a short one-off over everything, and dips the track under it
+   A missing file just stays quiet. Volume follows the sound setting. */
+let cur = null, want = null; const VOL = 0.55, base = 'assets/music/';
+const TRACK_VOL = { rain: 0.5, bank: 0.45, inside_the_booth: 0.45, livestream: 0.6 };
+function musicVol() { if (cur) cur.a.volume = settings.sound ? cur.v : 0; }
+function fade(a, to, ms, done) { const from = a.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else done && done(); }; step(); }
+export function music(name, o = {}) {
+  if (cur && cur.name === name) return;
+  want = name ? { name, o } : null;
+  const old = cur; cur = null;
+  if (old) fade(old.a, 0, o.fadeOut ?? 900, () => { old.a.pause(); });
+  if (!name) { if (amb) amb.gain.value = 0.05; return; }
+  const a = new Audio(base + name + '.mp3'); a.loop = o.loop ?? true; a.volume = 0; a.preload = 'auto';
+  const v = (o.vol ?? TRACK_VOL[name] ?? VOL); cur = { name, a, v };
+  if (amb) amb.gain.value = 0;
+  a.onerror = () => { if (cur && cur.a === a) { cur = null; if (amb) amb.gain.value = 0.05; } };
+  a.onended = () => { if (cur && cur.a === a) { cur = null; if (amb) amb.gain.value = 0.05; } };
+  const p = a.play(); if (p && p.catch) p.catch(() => { if (cur && cur.a === a) cur = null; });   /* before the first tap: unlock() starts it */
+  fade(a, settings.sound ? v : 0, o.fadeIn ?? 1200);
+}
+export function sting(name, vol = 0.8) {
+  if (!settings.sound) return; const a = new Audio(base + name + '.mp3'); a.volume = vol;
+  if (cur) { const c = cur; fade(c.a, c.v * 0.25, 250); a.onended = () => { if (cur === c && settings.sound) fade(c.a, c.v, 700); }; }
+  const p = a.play(); if (p && p.catch) p.catch(() => { });
+}
+sfx.music = music; sfx.sting = sting;

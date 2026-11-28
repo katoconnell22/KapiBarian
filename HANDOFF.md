@@ -547,3 +547,8 @@ Played every scene with bots on phone (750x312) and laptop, Thai and English, al
 * The right page is never empty: before a card is tapped it shows 🌟 what went well, 🎯 what to practise (with each card's tip), 💡 one thing to try, and Mr. Monkey's line. Tapping a card shows that task; "กลับไปหน้าสรุป" goes back.
 * Tab 5 has a "Smart Reader" certificate with the player's name, total counts and one row per reading skill.
 * Same data as before (saveReport in each game), so nothing else changed. English strings are in i18n_en.js.
+
+## 28 Nov (night): music
+* Tracks are in `game/assets/music/` (mono 80 kbps). `sfx.js` has `music(name)` (loops, cross-fades, the built-in tune goes quiet) and `sting(name)` (one-off, dips the track). Use them as `ui.sfx.music('village')`, `ui.sfx.music(null)`, `ui.sfx.sting('defeat')`.
+* Where each plays: menu loading · office (s1) opening · bus ride bus · Game 1 village, bank inside the bank, ending celebration · Game 2 office opening, suit-up suit (from 0:03), out of the window flying, city = built-in tune, dive phone_dive then inside_the_phone, boss's last turn critical_attack, losing a fight defeat, finale celebration, hack livestream · Game 3 LIVE takeover livestream, clones clone, checkpoint rain (75 s loop cut from the livestream), booth inside_the_booth, tiny Bunnelius on the TV shrinking, report celebration · Game 4 present/office rain, flashback flashback, pier village, BUNNY FIX scheme_bunny, arrest + report celebration, snow leopard livestream.
+* No city track was given, so the city keeps the game's own light tune. Add `assets/music/city.mp3` and call `ui.sfx.music('city')` in startExplore() of g2.js and g3.js to use one.

@@ -301,7 +301,7 @@ const diary = new THREE.Group(); { box(0.34, 0.06, 0.46, 0, 0, 0, '#8A5A36', dia
 const placeOnly = (...vis) => { [kapi, diary, evil, bun, boss, fish, yuzu, manao, phone, carrot, virus, zapper, bindle, ...(typeof moji !== 'undefined' ? [moji] : [])].forEach(o => o.visible = vis.includes(o)); };
 
 // ================= present day: Mr. Monkey tells Kapi (the night Game 3 ends) =================
-async function present() {
+async function present() { ui.sfx.music('rain');   /* 28 Nov music */
   await fishNow; fishFrame.visible = true; fishFrame.position.set(OX + 0.08, 2.0, 1.3); fishFrame.rotation.set(0, Math.PI / 2, 0);
   night(true, false); lampN.intensity = 8; if (bunFrame) bunFrame.visible = false;
   placeOnly(boss, kapi); boss.userData.busy = false;
@@ -314,7 +314,7 @@ async function present() {
   await ui.say([{ who: 'boss', text: 'ผมไม่เคยเล่าเรื่องนี้ให้ใครฟัง...', mood: 'worried' }, { who: 'boss', text: 'แต่ตอนนี้คาปี้ควรรู้', mood: 'think' }]);
   await ui.wipeIn(); placeOnly();
 }
-async function after() {
+async function after() { ui.sfx.music('rain');   /* 28 Nov music */
   night(true, false); lampN.intensity = 8; memory(false);
   placeOnly(boss, kapi); boss.userData.busy = true; bandage.visible = false;
   boss.position.set(-8.3, 0, -0.5); boss.rotation.y = 2.2;
@@ -331,7 +331,7 @@ async function after() {
 }
 
 // ================= the flashback =================
-async function flashback() {
+async function flashback() { ui.sfx.music('flashback');   /* 28 Nov music */
   memory(true); night(false); fishFrame.visible = false; shot([-6.0, 1.05, 0.85], [-8.5, 0.95, 0.8]); await ui.wipeOut();
   await card('หลายปีก่อน...');
   await ui.say([{ who: 'tell', text: 'บันนีเลียส... เคยเป็นเอเจนต์ที่เก่งที่สุดของผม ตัวเล็กที่สุด แต่ไวที่สุด' }]);
@@ -591,7 +591,7 @@ const diaryEl = (() => { const d = document.createElement('div'); d.id = 'diary'
 const pick = sel => new Promise(r => { const h = e => { const b = e.target.closest(sel); if (!b || b.disabled) return; diaryEl.removeEventListener('click', h); r(b); }; diaryEl.addEventListener('click', h); });
 const MAP_SVG = `<svg viewBox="0 0 320 200" class="dmap"><rect width="320" height="200" rx="14" fill="#CFE8B8"/><path d="M0 150 Q80 120 150 160 T320 140 V200 H0Z" fill="#9FD3E6"/><path d="M40 40 L280 40" stroke="#E8CFA0" stroke-width="10"/><path d="M160 40 L160 170" stroke="#E8CFA0" stroke-width="10"/>
   <circle cx="250" cy="70" r="22" fill="#7DBA56"/><rect x="246" y="78" width="8" height="18" fill="#8A5A36"/><rect x="60" y="62" width="44" height="30" rx="4" fill="#F4A72C"/><rect x="200" y="22" width="60" height="14" rx="4" fill="#B8B0A8"/><rect x="46" y="150" width="40" height="8" fill="#A0673A"/></svg>`;
-async function readPage(P) {
+async function readPage(P) { ui.sfx.music(null);   /* 28 Nov music */
   window.__g4P = P;   // test hook (read only)
   const miss = { place: 0, proof: 0 }, t0 = performance.now();
   diaryEl.innerHTML = `<div class="dbook"><div class="dpage"><div class="dhead"><b>${esc(P.title || 'ไดอารี่ของบันนีเลียส')}</b><span>${esc(P.sub || `หน้า ${P.no} · ${P.date}`)}</span></div>
@@ -768,7 +768,7 @@ const CODE = ['ลานกลางเมือง', 'ร้าน BUNNY FIX'];
 const fLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#FFFDF6' })); scene.add(fLine);
 const fBob = ball(0.07, 0, -0.1, 0, '#D9603B'); fBob.castShadow = false;
 idle.push((dt, t) => { if (!moji.visible || !moji.userData.rod) return; const tip = moji.userData.rod.localToWorld(new THREE.Vector3(0, 2.4, 0)); fBob.position.set(tip.x - 0.25, -0.1 + Math.sin(t * 2.2) * 0.03, tip.z); fLine.geometry.setFromPoints([tip, fBob.position]); });
-async function toThePier() {
+async function toThePier() { ui.sfx.music('village');   /* 28 Nov music */
   night(false); villageLamp.intensity = 0; hemi.intensity = 1.7;
   placeOnly(kapi); moji.visible = true; kapi.userData.busy = true;
   /* Grandpa sits at the end of the pier, legs over the water, rod out */
@@ -813,7 +813,7 @@ const ROUNDS = [
     story: [{ who: 'me', text: 'ตอนแรกเธอตั้งใจดีจริง ๆ... แต่พอปล่อยให้ AI เขียนแทนโดยไม่ตรวจ มันก็เก็บข้อมูลมากขึ้นเรื่อย ๆ จนกลายเป็นมิจฉาชีพเสียเอง', mood: 'worried' }, { who: 'me', text: 'ประกาศนี้ส่งมาจากร้าน BUNNY FIX ที่ลานกลางเมือง เธออยู่ที่นั่นตอนนี้!', mood: 'surprised', emo: '!' }] },
 ];
 let aiCss = false;
-async function aiRound(R, i) {
+async function aiRound(R, i) { if (!i) ui.sfx.music(null);   /* 28 Nov music */
   window.__g4R = R;   // test hook (read only)
   const t0 = performance.now();
   if (!aiCss) { aiCss = true; const c = document.createElement('style'); c.textContent = `
@@ -886,7 +886,7 @@ let sirenOn = false;
 idle.push((dt, t) => { if (!car.visible) return; const on = sirenOn ? Math.floor(t * 6) % 2 : -1; carLights.forEach(([b, l, c], i) => { const lit = on === i; b.material.color.set(lit ? c : '#3A3A44'); l.intensity = lit ? 9 : 0; }); });
 idle.push((dt, t) => cops.forEach(c => { if (c.visible && !c.userData.busy) animateCapy(c, dt, false, t); }));
 
-async function talkToBoss() {
+async function talkToBoss() { ui.sfx.music(null);   /* 28 Nov music */
   night(true, false); lampN.intensity = 8; memory(false); if (bunFrame) bunFrame.visible = true;
   placeOnly(boss, kapi); boss.userData.busy = true; kapi.userData.busy = false; bandage.visible = false;
   boss.position.set(-8.2, 0, -1.2); boss.rotation.y = 1.3;   // stands clear of the photo wall, so Kapi's taped-on photo shows
@@ -901,7 +901,7 @@ async function talkToBoss() {
     { who: 'me', text: 'รับทราบเลยบอส!', mood: 'happy' }]);
   await ui.wipeIn();
 }
-async function toTheKiosk() {
+async function toTheKiosk() { ui.sfx.music('scheme_bunny');   /* 28 Nov music */
   night(true, false, true); marketLamp.intensity = 0; villageLamp.intensity = 0; scene.userData.plazaLamp.intensity = 12; scene.userData.kioskLight.intensity = 5; hemi.intensity = 1.0;
   placeOnly(kapi, boss, evil); kapi.userData.busy = true; boss.userData.busy = true;
   const k = scene.userData.kiosk, ry = k.rotation.y;
@@ -934,7 +934,7 @@ async function toTheKiosk() {
     { who: 'evil', text: 'บอส...', mood: 'worried' }]);
   kapi.userData.busy = false; boss.userData.busy = false;
 }
-async function arrest() {
+async function arrest() { ui.sfx.music('celebration');   /* 28 Nov music */
   await ui.say([{ who: 'me', text: 'บันนีเลียส ฉันรู้แล้วว่าเธอตั้งใจช่วยทุกคนมาตั้งแต่แรก', mood: 'worried' },
     { who: 'evil', text: 'ฉัน... ฉันแค่อยากให้ไม่มีใครโดนหลอกอีก ให้ AI ช่วยแล้วมันเร็วกว่าเยอะ', mood: 'worried' },
     { who: 'me', text: 'แต่เธอไม่ได้อ่านสิ่งที่มันส่งออกไปเลย มันเอารหัสของเธอไปหลอกคน แล้วเก็บข้อมูลทุกคนในหมู่บ้าน', mood: 'think' },
@@ -969,7 +969,7 @@ async function arrest() {
   await cliffhanger();
 }
 // as the car drives off the camera pulls far back... and someone in the dark has been watching the whole time
-async function cliffhanger() {
+async function cliffhanger() { ui.sfx.music('livestream');   /* 28 Nov music */
   const k = scene.userData.kiosk, c0 = car.position.clone(), c1 = KX(-20, 0, 3.0), r0 = car.rotation.y;
   const lp = new THREE.Vector3(CX + 15.1, 0, CZ + 9.2); leo.position.copy(lp); leo.visible = true;   // across the street, in the dark by the closed coffee shop
   const p2 = new THREE.Vector3(lp.x - 2.2, 1.55, lp.z + 4.6), p3 = new THREE.Vector3(lp.x - 1.3, 1.6, lp.z + 2.9); leo.lookAt(p2.x, 0, p2.z);
@@ -997,7 +997,7 @@ async function cliffhanger() {
 }
 
 // ---------- the report (same look as Game 3's) ----------
-async function showReport() {
+async function showReport() { ui.sfx.music('celebration');   /* 28 Nov music */
   const NAME = { note_gp: 'โน้ตของยาย: ปู่อยู่ที่ไหน', ai1: 'AI รอบ 1: PDPA', ai2: 'AI รอบ 2: คำสัญญาของบันนีชิลด์' };
   const mk = r => r.misses === 0 ? ['ok', 'ถูกตั้งแต่ครั้งแรก'] : r.misses <= 1 ? ['hint', 'ถูกหลังได้คำใบ้'] : ['help', 'ถูกเมื่อบอสช่วย'];
   const R = st.results, clean = R.filter(r => r.first_try).length, ratio = R.length ? clean / R.length : 0, prev = prevRatio('g4');

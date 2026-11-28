@@ -642,6 +642,7 @@ async function ending() {
   await showReport();
 }
 async function cpReport() {
+  ui.sfx.music('celebration');
   const K = st.coach || { caseLog: [], trapSeen: {}, signals: {} };
   const mark = n => n === 0 ? ['ok', 'ถูกตั้งแต่ครั้งแรก'] : n <= 2 ? ['hint', 'ถูกหลังได้คำใบ้'] : ['help', 'ถูกเมื่อบอสช่วย'];
   const row = r => { const who = r.tries === 1 ? ['ok', 'ประทับถูกตั้งแต่ครั้งแรก'] : ['help', `ประทับผิด ${r.tries - 1} ครั้ง แล้วแก้ได้`], q = mark(r.q), ev = mark(r.ev);
@@ -786,6 +787,7 @@ const CLONE_CAST = [
   ['turtle', () => makeCritter('turtle')],
 ];
 async function cloneScene() {
+  ui.sfx.music('clone');
   const C = cloneStage, N = CLONE_CAST.length;
   const bg0 = scene.background.clone(), fn = scene.fog.near, ff = scene.fog.far;
   C.g.visible = true; scene.background = new THREE.Color('#120C22'); scene.fog.color.set('#120C22'); scene.fog.near = 12; scene.fog.far = 34;
@@ -1378,6 +1380,7 @@ async function checkpoint() {
   const walkAnim = (o, t) => o.userData.isBaboon ? animateMonkey(o, 0.016, t, 0.2) : o.userData.isCritter ? animateCritter(o, 0.016, t) : animateCapy(o, 0.016, true, t);
   const castFor = C => { const img = C.look === 'boss' ? bossImg : m => portrait(LOOK[C.look], { side: 'R', mood: m, key: 'cp_' + C.look, extra: DRESS[C.look] }); ['A', 'B'].forEach(k => ui.setCast('c' + k, { name: `${C.name} (${k})`, color: '#C96E8C', img, side: 'R', pitch: 1.05, size: 0.66 })); };
   // ---- arrive: night, rain, the queue at the HQ door (3D) ----
+  ui.sfx.music('rain');
   await ui.wipeIn();
   scene.background = new THREE.Color('#15122A'); scene.fog.color.set('#15122A'); scene.fog.near = 10; scene.fog.far = 32;
   diveLock.on = true; cpStage.start();
@@ -1401,8 +1404,8 @@ async function checkpoint() {
     booth3.stampReady = !off && !cb.classList.contains('armed'); if (booth3.reaching) { } else if (cb.classList.contains('armed')) booth3.stamp.position.y = 1.02; else if (off) booth3.stamp.position.y = 0.86;
     booth3.led.material.color.set(d.querySelector('.bw-ic').classList.contains('talk') ? '#7CFF7C' : '#2F5040');
   });
-  const pov = () => { inBooth = true; booth3.start(); player.visible = false; camera.fov = 47; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.position.copy(V.pos); camera.lookAt(V.look); camera.updateProjectionMatrix(); };
-  const exterior = () => { inBooth = false; booth3.stop(); player.visible = true; camera.fov = 40; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); cpCam(false); };
+  const pov = () => { ui.sfx.music('inside_the_booth'); inBooth = true; booth3.start(); player.visible = false; camera.fov = 47; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.position.copy(V.pos); camera.lookAt(V.look); camera.updateProjectionMatrix(); };
+  const exterior = () => { ui.sfx.music('rain'); inBooth = false; booth3.stop(); player.visible = true; camera.fov = 40; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); cpCam(false); };
   const showDesk = on => { d.classList.toggle('hidden', !on); on ? pov() : exterior(); };
   addEventListener('resize', () => { if (d.isConnected && !d.classList.contains('hidden')) setTimeout(pov, 50); });
   const q = s => d.querySelector(s), qa = s => d.querySelectorAll(s);
@@ -1511,6 +1514,7 @@ async function checkpoint() {
   };
   // ---- the finale arrival: two shapes in the fog, revealed one at a time under a flickering lamp ----
   const comeBack = async P => {
+    ui.sfx.music('clone');
     boss.visible = false; const zA = -12.9, zB = -14.1, lx = -6.4; cpStage.queue.forEach(o => o.visible = false);
     await ui.wipeIn();
     const post = new THREE.Group(); const pole = prop(0.12, 5.0, 0.12, '#3B3F4A'); pole.position.y = 2.5; post.add(pole); const hd = prop(0.5, 0.16, 0.3, '#3B3F4A'); hd.position.set(0, 4.95, -0.15); post.add(hd);   /* 28 Nov: taller, so the lamp head is above Mr. Monkey (3.2 tall), not beside his face */
@@ -1566,6 +1570,7 @@ async function checkpoint() {
   };
   // ---- out of stars: the lights die, Bunnelius takes the CCTV, the clone walks in and the village is drained ----
   const failScene = async (C, fake, real, nextAlt) => {
+    ui.sfx.music('livestream', { fadeIn: 200 });
     if (boss.visible && C.look !== 'boss') { line('boss', 'ไม่!! คาปี้ นั่นตัวจริง!', 'stop', 4); await wait(1400); }
     showDesk(true); d.classList.add('blackout'); ui.sfx.bad();
     await wait(700);
@@ -1902,7 +1907,7 @@ async function checkpoint() {
   cageIn.forEach(o => opac(o, 1));
   await ui.say([{ text: 'ตัวปลอมทุกตัวในกรงกระพริบพร้อมกัน... แล้วสัญญาณสีม่วงก็พุ่งขึ้นฟ้า ไปทางชายเมือง' }]);
   await ui.wipeIn(); showDesk(true); [booth3.cardA, booth3.cardB].forEach(c => c.visible = false); await ui.wipeOut();
-  const gl = document.createElement('div'); gl.className = 'hijack tiny'; { const [x, y, w, h] = rectOf(booth3.tv); Object.assign(gl.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
+  ui.sfx.music('shrinking', { fadeIn: 300 }); const gl = document.createElement('div'); gl.className = 'hijack tiny'; { const [x, y, w, h] = rectOf(booth3.tv); Object.assign(gl.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
   gl.innerHTML = `<div class="tv-room"><i></i><i></i><i></i><i></i><img src="${bunImg('worried')}" alt=""></div><b>● LIVE · BUNNELIUS TV</b>`; d.appendChild(gl); ui.sfx.lose();
   await wait(1600);
   await ui.say([{ text: 'เสียงกระซิบแผ่ว ๆ จากจอ: "...พวกเขาลืมฉันไปแล้ว"' }]);   // no portrait: the big avatar would spoil the tiny reveal
@@ -1925,7 +1930,7 @@ async function intro() {
   // ---- 2. the laptop gets hacked ----
   ui.sfx.bad();
   for (let k = 0; k < 8; k++) { LAP.draw('glitch'); document.body.classList.toggle('flick', k % 2 === 0); await wait(90); }
-  document.body.classList.remove('flick'); LAP.draw('live');
+  document.body.classList.remove('flick'); LAP.draw('live'); ui.sfx.music('livestream', { fadeIn: 200 });   /* 28 Nov music */
   await ui.say([{ who: 'me', text: 'เอ๊ะ!? จอ... ขึ้นว่า LIVE?', mood: 'surprised', emo: '!' }]);
   // zoom right into the laptop screen
   $('#vn').classList.add('clear');
@@ -1945,6 +1950,7 @@ async function intro() {
   await ui.wipeIn();
   await cloneScene();
   // ---- 4. back in the office: the boss's desk phone rings ----
+  ui.sfx.music(null);
   player.position.set(DX, 0, DZ + 0.95); player.rotation.y = Math.PI;
   shot([DX + 1.6, 1.5, DZ + 2.4], [DX, 1.0, DZ], 50); camera.position.set(DX + 1.6, 1.5, DZ + 2.4); lookCur.set(DX, 1.0, DZ); LAP.draw('work');
   await ui.wipeOut();
@@ -2000,6 +2006,7 @@ async function intro() {
   startExplore();
 }
 function startExplore() {
+  ui.sfx.music(null);   /* the city: the game's own tune */
   document.body.classList.add('noir');
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
   ui.toast('เดินไปที่จุด 🔍 แล้วกดปุ่มสืบ', 3500);
