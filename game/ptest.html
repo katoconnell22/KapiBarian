@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body style="margin:0;background:#BFE6F2"><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<div id="o" style="display:flex;flex-wrap:wrap"></div>
+<script type="module">
+import {loadCapy} from './world.js'; import {portrait} from './portrait.js'; import {makeMonkey} from './monkey.js';
+await loadCapy();
+const add=u=>{const im=new Image();im.src=u;im.style.height='190px';document.getElementById('o').appendChild(im);};
+['neutral','happy','worried','surprised','think'].forEach(m=>add(portrait({},{side:'L',mood:m})));
+['neutral','happy','worried','surprised','think'].forEach(m=>add(portrait({},{side:'R',mood:m,build:makeMonkey,key:'monkey'})));
+</script></body></html>

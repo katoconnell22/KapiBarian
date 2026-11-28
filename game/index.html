@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KapiBarian</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+<style>body{background:#BFE6F2 url(assets/loading.png) center/cover no-repeat}</style>
+</head>
+<body>
+<div id="menu">
+  <div class="planner paper">
+    <div class="pl-hd"><span class="day">ภารกิจ</span><span class="date"><b>01</b>ANTI-FRAUD</span></div>
+    <div class="pl-list"></div>
+    <p class="pl-tip sub">แตะชื่อด่านเพื่อข้ามไปเล่นได้เลย</p>
+  </div>
+  <div class="col">
+    <div class="logo">KapiBarian</div>
+    <p class="sub tag">ภารกิจนักอ่านรู้ทัน กับ Anti-Fraud Org</p>
+    <button class="green" id="play">เริ่มเล่น</button>
+    <button class="ghost rbBtn" id="rbBtn">📒 สมุดรายงาน</button>
+    <button class="teal" id="bondsBtn" hidden>💞 สายสัมพันธ์</button>
+    <div class="row"><button class="ghost" id="restart">เริ่มใหม่ทั้งหมด</button><span class="langsw"><button data-l="th">ไทย</button><button data-l="en">EN</button></span></div>
+  </div>
+</div>
+<div id="toast" class="paper hidden"></div>
+<div id="modal" class="hidden"><div class="box paper"></div></div>
+<script type="module">
+import { createUI, esc } from './ui.js';
+import { LANG, setLang } from './i18n.js';
+import { bonds } from './confidant.js';
+import { DEV, devPanel } from './dev.js';
+import { openReportBook } from './reportbook.js';
+devPanel();
+// secret: tap the logo 5 times to turn developer mode on
+{ let n = 0, t = 0; document.querySelector('.logo').addEventListener('click', () => { const now = Date.now(); n = now - t < 1500 ? n + 1 : 1; t = now; if (n >= 5) { try { localStorage.setItem('kapi_dev', '1'); } catch (e) { } location.reload(); } }); }
+const st = { lock: false };
+const ui = createUI(st);
+document.getElementById('wipe').classList.add('open');
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } };
+const go = async url => { await ui.wipeIn(); location.href = url; };
+const SCENES = [
+  { id: 's1', t: 'ฉาก 1 · สำนักงาน', url: 's1.html', ic: '🏢' },
+  { id: 'bus', t: 'รถเมล์สาย 70', url: 'bus.html', ic: '🚌' },
+  { id: 's2', t: 'ฉาก 2 · หมู่บ้านบึงคาปี้', url: 's2.html?arrive=1', ic: '🏡' },
+  { id: 'g1', t: 'เกม 1 · ใบแจ้งเหตุของยาย', en: "Game 1 · Grandma's Report", url: 's2.html?arrive=1', ic: '🔎', skill: 'หาข้อมูล', big: true },
+  { id: 'g2', t: 'เกม 2 · Phone Dive', en: 'Game 2 · Phone Dive', url: 'g2.html', ic: '📱', skill: 'เข้าใจ', big: true },
+  { id: 'g3', t: 'เกม 3 · ด่านตรวจตัวปลอม', en: 'Game 3 · The Doppelganger Checkpoint', url: 'g3.html', ic: '👥', skill: 'ประเมินและสะท้อนคิด', big: true },
+  { id: 'g4', t: 'เกม 4 · ตามหาบันนีเลียส', en: 'Game 4 · Finding Bunnelius', url: 'g4.html', ic: '📔', skill: 'เข้าใจ', big: true },
+];
+const prog = get('kapi_progress', '{}');
+const list = document.querySelector('.pl-list');
+const NEED = { g2: 'g1', g3: 'g2', g4: 'g3' }; const locked = s => false;   // testing: every game is open (was: NEED[s.id] && !prog[NEED[s.id]])
+list.innerHTML = SCENES.map((s, i) => !s.big ? '' : `<button class="pl-it${s.big ? ' big' : ''}${prog[s.id] ? ' done' : ''}${locked(s) ? ' lock' : ''}" data-i="${i}" ${locked(s) ? 'disabled' : ''}><span class="ck">${locked(s) ? '🔒' : prog[s.id] ? '✓' : ''}</span><span class="ic">${s.ic}</span><span class="tx"><b>${s.t}</b><span class="l2">${s.en && LANG !== 'en' ? `<small>${s.en}</small>` : ''}${s.skill ? `<i>${s.skill}</i>` : ''}</span></span></button>`).join('');
+list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(SCENES[+b.dataset.i].url));
+// every play starts from the beginning; finished games stay unlocked in the list
+document.getElementById('play').textContent = 'เริ่มเล่น';
+document.getElementById('play').onclick = () => go(SCENES[0].url);
+document.getElementById('bondsBtn').onclick = () => ui.modal(`<h2>💞 สายสัมพันธ์</h2><p class="sub">สายสัมพันธ์เพิ่มขึ้นเมื่อเราพยายาม: อ่านให้ครบ ลองใหม่หลังพลาด และใช้คำใบ้จนเข้าใจ ไม่ใช่ความเร็ว</p><div class="bondl">${bonds().map(b => `<div><span>${b.ic}</span><b>${b.name}</b><i style="--w:${b.rank * 10}%"></i><em>RANK ${b.rank}</em></div>`).join('')}</div>`, [{ t: 'ปิด', c: 'green' }]);
+document.getElementById('rbBtn').onclick = () => openReportBook(ui);
+const rs = document.getElementById('restart');
+rs.onclick = () => { if (!rs.dataset.ok) { rs.dataset.ok = 1; rs.textContent = 'แตะอีกครั้งเพื่อยืนยัน'; return; } try { localStorage.removeItem('kapi_progress'); localStorage.removeItem('kapi_report'); localStorage.removeItem('kapi_name'); localStorage.removeItem('kapi_conf'); } catch (e) { } go('s1.html'); };
+document.querySelectorAll('.langsw [data-l]').forEach(b => { b.className = b.dataset.l === LANG ? 'on' : 'ghost'; b.onclick = () => b.dataset.l !== LANG && setLang(b.dataset.l); });
+const showData = () => {
+  const logs = get('kapi_logs', '[]').filter(l => !l.dev);
+  const rows = logs.map(l => { const e = n => l.events.find(x => x.ev === n) || {}; return { player: l.name, scene: l.scene, started: l.started, total_s: l.total_s, email_read_s: e('email_done').read_s ?? '', email_scroll_pct: e('email_done').scroll_max ?? '', goal_attempts: e('goal_done').attempts ?? '', goal_wrong_choices: e('goal_done').wrong ?? '', coworkers_greeted: l.events.filter(x => x.ev === 'crew_hi').length, g1_first_try: l.scene === 'g1' && l.results ? l.results.filter(r => r.first_try).length : '', g1_hints: l.scene === 'g1' && l.results ? l.results.reduce((a, r) => a + r.hints, 0) : '', g1_avg_time_s: l.scene === 'g1' && l.results && l.results.length ? Math.round(l.results.reduce((a, r) => a + r.time_s, 0) / l.results.length * 10) / 10 : '', g1_per_q: l.scene === 'g1' && l.results ? l.results.map(r => `${r.q}:${r.attempts}/${r.hints}/${r.time_s}`).join(' ') : '', g2_stars: l.heroes ? l.heroes.map(h => `${h.hero}:${h.stars}`).join(' ') : '', g2_items: l.scene === 'g2' && l.results ? l.results.length : '', g2_first_try: l.scene === 'g2' && l.results ? l.results.filter(r => r.first_try).length : '', g2_per_item: l.scene === 'g2' && l.results ? l.results.map(r => `${r.q}:${r.first_try}/${r.attempts}/${r.hints}/${r.time_s}`).join(' ') : '', g2_boss: l.boss && l.boss.b1 ? `B1:${l.boss.b1.attempts} B2:${l.boss.b2 ? l.boss.b2.attempts : ''}${l.boss.b2 && l.boss.b2.bonus ? '+' : ''}` : '', g3_result: l.scene === 'g3' ? (l.events.find(x => x.ev === 'scene_end') || {}).won ?? '' : '', g3_first_try: l.scene === 'g3' && l.results ? l.results.filter(r => r.first_ok).length : '', g3_hints: l.scene === 'g3' && l.results ? l.results.reduce((a, r) => a + r.hints, 0) : '', g3_misses: l.scene === 'g3' && l.results ? l.results.reduce((a, r) => a + (r.misses || 0), 0) : '', g3_boss_hp: l.battle ? l.battle.boss_hp : '', g3_per_step: l.scene === 'g3' && l.results ? l.results.map(r => `${r.id || r.q}:${r.first_ok}/${r.misses ?? r.attempts}/${r.hints}/${r.time_s}`).join(' ') : '', bonds: l.scene ? l.events.filter(x => x.ev === 'bond').length : '' }; });
+  const csv = rows.length ? [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).join(','))].join('\n') : '';
+  ui.modal(`<h2>ข้อมูลเพลย์เทสต์</h2><p class="sub">เก็บในเครื่องนี้เท่านั้น เล่นจบฉากแล้วข้อมูลจะมาอยู่ที่นี่ (${rows.length} รอบ)</p>
+    ${rows.length ? `<div style="overflow:auto"><table style="border-collapse:collapse;font-size:12px;width:100%">${['<tr>' + Object.keys(rows[0]).map(k => `<th style="text-align:left;padding:3px 6px;border-bottom:2px solid #F0E0C4">${k}</th>`).join('') + '</tr>', ...rows.slice(-10).map(r => '<tr>' + Object.values(r).map(v => `<td style="padding:3px 6px;border-bottom:1px solid #F0E0C4">${esc(v)}</td>`).join('') + '</tr>')].join('')}</table></div><textarea id="csv" style="width:100%;height:70px;margin-top:8px;font-size:11px">${esc(csv)}</textarea>` : '<p>ยังไม่มีข้อมูล</p>'}`,
+    [...(rows.length ? [{ t: 'คัดลอก CSV', c: 'ghost', keep: true, fn: b => { navigator.clipboard.writeText(csv).then(() => ui.toast('คัดลอกแล้ว')).catch(() => { b.querySelector('#csv').select(); ui.toast('เลือกข้อความแล้ว กดคัดลอกได้เลย'); }); } }] : []), { t: 'ปิด', c: 'green' }]);
+};
+if (location.hash === '#data') showData();
+</script>
+</body>
+</html>

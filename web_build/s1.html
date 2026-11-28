@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>KapiBarian ฉาก 1: ห้องหัวหน้า</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<button id="prompt" class="paper hidden"></button>
+<div id="quest" class="paper hidden"></div>
+<div id="hud-tr" class="hidden"><button class="ghost" id="bookBtn">คู่มือ</button><button class="ghost" id="setBtn">ตั้งค่า</button></div>
+<div id="toast" class="paper hidden"></div>
+<div id="modal" class="hidden"><div class="box paper"></div></div>
+<div id="loading" style="background-image:url(assets/loading.png)"><div class="bar"><i></i></div><p class="sub" id="ldtxt">กำลังโหลดสำนักงาน...</p></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="./s1.js"></script>
+</body>
+</html>

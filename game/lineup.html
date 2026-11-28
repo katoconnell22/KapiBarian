@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {loadCapy,makeCapy} from './world.js'; import {makeBaboon} from './monkey.js'; import {makeCritter} from './critters.js';
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true}); r.setSize(innerWidth,innerHeight,false); r.shadowMap.enabled=true;
+const s=new THREE.Scene(); s.background=new THREE.Color('#F4EEE3');
+s.add(new THREE.HemisphereLight('#FFFFFF','#DCCFB8',1.6)); const d=new THREE.DirectionalLight('#FFF6E6',2); d.position.set(4,8,6); d.castShadow=true; s.add(d);
+await loadCapy();
+const g=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshToonMaterial({color:'#CFE6E2'})); g.rotation.x=-Math.PI/2; g.receiveShadow=true; s.add(g);
+const list=[makeCapy({}),makeBaboon(),...['fish','duck','cat','turtle','owl','frog'].map(k=>makeCritter(k))];
+list.forEach((o,i)=>{o.position.set(-5.2+i*1.5,0,0); o.traverse(m=>{if(m.isMesh)m.castShadow=true}); s.add(o);});
+const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,0.1,100); cam.position.set(0,2.6,11); cam.lookAt(0,1.2,0); r.render(s,cam);
+</script></body></html>

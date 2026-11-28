@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {loadCapy,preload,place,makeCapy} from './world.js';
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true}); r.setSize(innerWidth,innerHeight,false); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene(); s.background=new THREE.Color('#BFE6F2');
+s.add(new THREE.HemisphereLight('#FFFFFF','#B9D98A',1.4)); const d=new THREE.DirectionalLight('#FFF3DD',2.2); d.position.set(5,10,6); d.castShadow=true; d.shadow.mapSize.set(2048,2048); s.add(d);
+await loadCapy(); await preload(['assets/fantasy/tree.glb','assets/fantasy/stall-red.glb','assets/forest/rocks-low.glb','assets/suburban/building-type-f.glb']);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshToonMaterial({color:'#9FD36A'})); g.rotation.x=-Math.PI/2; g.receiveShadow=true; s.add(g);
+place(s,'assets/fantasy/tree.glb',{x:-3,z:-2,s:1.5,tex:'orange'}); place(s,'assets/fantasy/stall-red.glb',{x:3,z:-2,s:2.2}); place(s,'assets/forest/rocks-low.glb',{x:-1.6,z:1,s:1.2}); place(s,'assets/suburban/building-type-f.glb',{x:0,z:-6,s:3.3,tex:'red'});
+[[0,0,{}],[1.6,0.5,{polo:'#F2A7BE',hideBag:true,hideCrest:true}]].forEach(([x,z,l])=>{const c=makeCapy(l);c.position.set(x,0,z);c.rotation.y=-0.3;s.add(c);});
+const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.1,100); cam.position.set(1.5,3.2,6.5); cam.lookAt(0.6,1,0);
+r.render(s,cam);
+</script></body></html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+// Offline renderer for the loading screen art: the agent with hands on hips in front of the corporate HQ.
+import * as THREE from 'three'; import { loadCapy, makeCapy, gradTex } from './world.js';
+const W = 1600, H = 900;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene();
+const T = c => new THREE.MeshToonMaterial({ color: c, gradientMap: gradTex });
+const tex = (w, h, f) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; f(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
+s.background = tex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7FC6E6'); gr.addColorStop(1, '#D9F1F7'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+s.add(new THREE.HemisphereLight('#FFFFFF', '#BFD9A0', 1.5)); const d = new THREE.DirectionalLight('#FFF4E0', 2.1); d.position.set(-6, 12, 9); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 }); s.add(d);
+const box = (w, h, dd, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), typeof m === 'string' ? T(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; s.add(o); return o; };
+// ground: grass, plaza, road
+box(80, 0.1, 60, 0, -0.05, 0, '#9FD36A'); box(24, 0.12, 9, 2, 0, 3, '#EFE8DC'); box(80, 0.13, 4, 0, 0, 9.5, '#8FA3B0'); for (let x = -38; x < 40; x += 4) box(2, 0.14, 0.2, x, 0.01, 9.5, '#FFFDF6');
+// corporate tower: glass grid faces
+const glass = tex(512, 1024, (g, w, h) => { g.fillStyle = '#4E8FA8'; g.fillRect(0, 0, w, h); for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { const gr = g.createLinearGradient(0, 0, w, h); g.fillStyle = (x + y) % 5 === 0 ? '#BFE6F2' : '#8CCDE2'; g.fillRect(8 + x * 84, 8 + y * 63, 74, 54); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(14 + x * 84, 12 + y * 63, 14, 46); } });
+const tower = box(12, 20, 8, 3, 10.4, -6, new THREE.MeshToonMaterial({ map: glass, gradientMap: gradTex }));
+box(12.4, 0.5, 8.4, 3, 20.6, -6, '#FFFDF6'); for (let y = 1; y < 20; y += 2.5) box(12.15, 0.18, 8.15, 3, y + 0.4, -6, '#FFFDF6');
+[-2.9, 8.9].forEach(x => box(0.5, 20.6, 8.3, x, 10.3, -6, '#FFFDF6'));
+// side wing
+const wing = box(7, 9, 7, -7, 4.6, -7, new THREE.MeshToonMaterial({ map: glass, gradientMap: gradTex })); box(7.3, 0.4, 7.3, -7, 9.2, -7, '#FFFDF6');
+// entrance + canopy + logo
+box(5, 3, 0.4, 3, 1.5, -1.9, '#2F6F8F'); box(3.4, 2.6, 0.2, 3, 1.3, -1.7, '#BFE6F2'); box(0.12, 2.6, 0.25, 3, 1.3, -1.6, '#FFFDF6');
+box(7, 0.25, 3, 3, 3.3, -0.6, '#FFFDF6'); [-0.3, 6.3].forEach(x => box(0.2, 3.2, 0.2, x, 1.6, 0.7, '#FFFDF6'));
+const logo = tex(1024, 220, (g, w, h) => { g.fillStyle = '#2F6F8F'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 44); g.fill(); g.fillStyle = '#FFE08A'; g.beginPath(); g.arc(120, h / 2, 64, 0, 7); g.fill(); g.fillStyle = '#F4A72C'; g.beginPath(); g.arc(120, h / 2, 32, 0, 7); g.fill(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; g.fillRect(120 + Math.cos(a) * 46 - 5, h / 2 + Math.sin(a) * 46 - 5, 10, 10); } g.fillStyle = '#FFFDF6'; g.font = '700 96px Mali, sans-serif'; const fs = Math.min(96, 96 * 770 / g.measureText('ANTI-FRAUD .ORG').width); g.font = `700 ${fs}px Mali, sans-serif`; g.textBaseline = 'middle'; g.fillText('ANTI-FRAUD .ORG', 214, h / 2 + 4); });
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.38), new THREE.MeshBasicMaterial({ map: logo, transparent: true })); sign.position.set(3, 4.3, -1.65); s.add(sign);
+// flags, planters, round trees, benches
+[[-2.5, '#7FCFC4'], [-1.6, '#F4A72C'], [-0.7, '#F2A7BE']].forEach(([x, c]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 6, 8), T('#FFFDF6')); p.position.set(x, 3, 1.5); p.castShadow = true; s.add(p); box(1.0, 0.6, 0.04, x + 0.5, 5.5, 1.5, c); });
+const tree = (x, z, sc = 1) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * sc, 0.2 * sc, 1.6 * sc, 7), T('#9C6638')); t.position.set(x, 0.8 * sc, z); t.castShadow = true; s.add(t); [[0, 2.1, 0, 1.1], [0.5, 1.7, 0.2, 0.8], [-0.5, 1.8, -0.1, 0.8]].forEach(([a, b, c, rr]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(rr * sc, 1), T('#5FA05A')); l.position.set(x + a * sc, b * sc, z + c * sc); l.castShadow = true; s.add(l); }); };
+tree(-9, 2, 1.3); tree(10.5, 1.5, 1.2); tree(-13, -1, 1.5); tree(14, -2, 1.4); tree(-5.5, 4.5, 0.9);
+[[-4.2, 3.5], [9.2, 3.5]].forEach(([x, z]) => { box(1.6, 0.6, 0.9, x, 0.3, z, '#F2A7BE'); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), T('#8DBF5A')); b.position.set(x, 0.85, z); s.add(b); });
+// the agent, hands on hips
+await loadCapy();
+const c = makeCapy({ kapi: true }); c.scale.setScalar(2.7); c.position.set(-2.0, 0, 6.0); c.rotation.y = 0.18; s.add(c);   // Kapi the agent (new model, 27 Nov)
+const L = c.userData.limbs; if (L.armR) L.armR.rotation.set(0, 0, 0.12); if (L.armL) L.armL.rotation.set(0, 0, -0.12); if (L.head) L.head.rotation.set(-0.12, 0, 0.06);
+const cam = new THREE.PerspectiveCamera(36, W / H, 0.1, 200); cam.position.set(1.8, 4.6, 24); cam.lookAt(1.8, 6.0, 0);
+await document.fonts.ready;
+r.render(s, cam); window.__png = r.domElement.toDataURL('image/png');
+</script></body></html>
