@@ -236,7 +236,7 @@ const plain = makeCapy({ kapi: true }); const suit = makeCapy(SUIT);
   scene.userData.suitStand = stand; scene.userData.suitMan = man; scene.userData.suitGlass = glass;
 }
 const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.6, 1, 4), new THREE.MeshToonMaterial({ color: PAL.maple, gradientMap: gradTex, side: THREE.DoubleSide }));
-cape.geometry.translate(0, -0.3, 0); cape.position.set(0, suit.userData.height * 0.62, -0.3); cape.rotation.x = 0.25; cape.castShadow = true; suit.add(cape);
+cape.geometry.translate(0, -0.3, 0); cape.position.set(0, suit.userData.height * 0.62, -0.3); cape.rotation.x = 0.25; cape.castShadow = true; if (!suit.userData.hero) suit.add(cape);   /* 28 Nov: the suit model has its own cape; this old one stuck out of Kapi's head */
 const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.1, 5), T('#FFE08A')); emblem.position.set(0, suit.userData.height * 0.46, 0.33); suit.add(emblem);
 const player = new THREE.Group(); player.add(plain, suit); suit.visible = false; scene.add(player); player.userData.vy = 0;
 thaiCity(scene, { keep: [[14.4, 18.8, -5.6, -1.2], [0, 4.4, 14.2, 18.6], [-5.6, -1.2, 4.4, 8.8], [-10.5, -1.5, 11.6, 14.3]], player, extras: true });

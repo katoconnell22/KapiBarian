@@ -141,7 +141,7 @@ const fishNow = new Promise(r => setTimeout(() => { fishFrame = eotmFrame(scene,
 const fishFace = portrait({ kapi: true }, { side: 'R', mood: 'happy', build: () => makeCritter('fish'), key: 'eotm_fish2' });   /* the real fish model, like Game 2's photo frames */
 
 // ================= set 2: the village, under the big tree =================
-const VX = 70, VZ = 0;
+const VX = 100, VZ = 0;   /* 28 Nov: moved from 70, the office's under-floor plane (to x 60) was covering the lake water */
 /* 28 Nov: the real Game 1 village (village.js). The big tree spot (VX, VZ) sits on the grass east of the main path,
    south of the hot spring, so Kapi walks in from the gate like in Game 1. */
 const VIL_AT = { x: 4.0, z: 9.0 };   /* where (VX, VZ) is in Game 1's own coordinates */
@@ -495,10 +495,10 @@ const PAGES = {
     ],
     ok: 'pier',
     why: { park: 'สวนในเมืองไม่มีน้ำให้ตกปลา ลองหาบรรทัดที่บอกว่าปู่ถืออะไรไป', market: 'โน้ตไม่ได้พูดถึงการซื้อของเลย ปู่ถืออะไรออกไป แล้วไปนั่งตรงไหน?', tree: 'ต้นไม้ใหญ่เป็นที่ของยายกับหนูบันนี แต่โน้ตบอกว่าปู่ไปนั่งบนอะไรที่ยื่นลงไปในน้ำ' },
-    need: ['y2', 'y3'],
+    need: [['y2', 'y3'], ['y2', 'y4'], ['y3', 'y4']],   /* 28 Nov: rod, plank into the water and waiting for fish all point to the pier: any 2 of them count */
     proof: 'แตะ 2 บรรทัดที่รวมกันแล้ว บอกว่าปู่อยู่ที่นั่น',
     proofHint: 'หาบรรทัดที่บอกว่าปู่ถืออะไรไป กับบรรทัดที่บอกว่าเขาไปนั่งตรงไหน',
-    got: 'คันเบ็ด + ไม้กระดานที่ยื่นลงไปในน้ำ = ท่าน้ำริมบึง!',
+    got: 'คันเบ็ด ไม้กระดานที่ยื่นลงไปในน้ำ และการนั่งรอปลา = ท่าน้ำริมบึง!',
   },
   p1: {
     no: 1, date: 'วันที่ 1 (คืนที่ออกจาก HQ)',
@@ -994,7 +994,7 @@ async function cliffhanger() {
   const bl = document.createElement('div'); bl.id = 'tbc';
   bl.innerHTML = `<style>#tbc{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transition:opacity 1.2s;color:#F2F2F2;text-align:center;padding:16px}
     #tbc b{font:800 clamp(22px,5vw,40px) Mali,sans-serif;letter-spacing:1px;opacity:0;transition:opacity 1.4s .9s}#tbc span{font:600 clamp(13px,2.6vw,18px) Mali,sans-serif;color:#B48CFF;opacity:0;transition:opacity 1.4s 1.8s}
-    #tbc.on,#tbc.on b,#tbc.on span{opacity:1}</style><b>โปรดติดตามตอนต่อไป...</b><span>ระวังข้อมูลส่วนตัวของคุณให้ดี · To be continued... beware of your privacy</span>`;
+    #tbc.on,#tbc.on b,#tbc.on span{opacity:1}</style><b>โปรดติดตามตอนต่อไป...</b><span>ระวังข้อมูลส่วนตัวของคุณให้ดี</span>`;
   document.body.appendChild(bl); void bl.offsetWidth; bl.classList.add('on');
   await wait(5200);
   leo.visible = false;

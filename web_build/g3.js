@@ -335,7 +335,7 @@ const keysDown = {};
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keysDown[k] = true; if (k === 'e' && !st.lock && near) { e.preventDefault(); near.act(); } if (k === ' ') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keysDown[e.key.toLowerCase()] = false);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-canvas.addEventListener('pointerdown', e => { if (st.lock) return; ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) target = p; });
+canvas.addEventListener('pointerdown', e => { if (st.lock || document.body.classList.contains('cp-on')) return;   /* 28 Nov: no tap-to-walk while sitting in the booth */ ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) target = p; });
 $('#prompt').onclick = () => near && !st.lock && near.act();
 const PR = 0.42;
 const blocked = (x, z) => {

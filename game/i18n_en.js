@@ -2128,6 +2128,8 @@ export const EXACT = {
 "บอสลงนามด้วยลายมือเสมอ... แล้วใบไหนลงชื่อแบบพิมพ์?": "The boss always signs by hand... so which one has a typed name?",
 "ใบที่ลงชื่อพิมพ์ \"Mr. Monkey (พิมพ์)\"": "The one signed \"Mr. Monkey (typed)\"",
 "ใบที่ลงลายมือ \"ม.\" ในวงกลม": "The one with a handwritten \"M\" in a circle",
+"ระวังข้อมูลส่วนตัวของคุณให้ดี": "Take good care of your personal data",
+"คันเบ็ด ไม้กระดานที่ยื่นลงไปในน้ำ และการนั่งรอปลา = ท่าน้ำริมบึง!": "A fishing rod, a plank out over the water, waiting for fish = the lake pier!",
 "เก็บการ์ด": "Keep card",
 "🔍 ภารกิจ: หาคำในหน้าขวา": "🔍 Quest: find the word on the right page",
 "ที่มีความหมายแบบนี้ แล้วแตะคำนั้น 👉": "that means this, then tap it 👉",

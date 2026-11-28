@@ -2621,3 +2621,9 @@ body.hasMenu #quest{left:62px}
 /* 28 Nov: Bunnelius always fits inside the TV (her picture was cut off at the bottom/sides) */
 #booth.v7 .hijack img{height:auto!important;max-height:86%;max-width:86%;bottom:5%!important;object-fit:contain}
 #booth.v7 .hijack.tiny img{max-height:46%;max-width:46%;bottom:8%!important}
+/* 28 Nov (2): skill card text was cut off at the new size: a bit smaller and a slightly taller panel */
+#pb.v6.mb:has(.sks){--bx:clamp(140px,32vh,192px)}
+#pb.v6.mb .sk strong{font-size:clamp(14px,1.55vw,21px)!important;line-height:1.1!important}
+#pb.v6.mb .sk span{font-size:clamp(11px,1.15vw,16px)!important;line-height:1.2!important}
+#pb.v6.mb .sk u{width:clamp(28px,3vw,42px)!important;height:clamp(28px,3vw,42px)!important}
+#pb.v6.mb .pb-info b{font-size:clamp(12px,1.4vw,19px)!important}
