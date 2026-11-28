@@ -99,7 +99,7 @@ const CACHE = {};
 export function preloadMusic(names) { names.forEach(n => { if (!CACHE[n]) { const a = new Audio(base + n + '.mp3'); a.preload = 'auto'; a.load(); CACHE[n] = a; } }); }
 sfx.preloadMusic = preloadMusic;
 let cur = null, want = null; const VOL = 0.38, base = 'assets/music/';
-const TRACK_VOL = { rain: 0.4, bank: 0.32, inside_the_booth: 0.32, livestream: 0.45 };
+const TRACK_VOL = { suit: 0.16, flying: 0.16, rain: 0.4, bank: 0.32, inside_the_booth: 0.32, livestream: 0.45 };
 function musicVol() { if (cur) cur.a.volume = settings.sound ? cur.v : 0; }
 function fade(a, to, ms, done) { const from = a.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else done && done(); }; step(); }
 export function music(name, o = {}) {

@@ -823,7 +823,7 @@ async function diveIn() {
   tn.classList.add('out'); setTimeout(() => tn.remove(), 400);
 }
 async function popOut() {
-  ui.sfx.music('flying', { vol: 0.28 });
+  ui.sfx.music('flying', { vol: 0.12 });
   // Kapi tumbles out of Yuzu's phone; she sits dazed with stars, yuzu everywhere, Op and Tao staring
   const Y = CL.TH.obj; Y.rotation.x = -0.35; Y.position.y = -0.18; CL.TH.ry0 = 2.4; Y.rotation.y = 2.4;
   for (let i = 0; i < 3; i++) { const sm = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: '#FFE08A' })); scene.add(sm); diveFx.stars.push(sm); }
@@ -1075,7 +1075,7 @@ async function gpsShots(ids) {
   camShot = null;
 }
 function startExplore() {
-  ui.sfx.music('flying', { vol: 0.28 });   /* 28 Nov: the flying music carries on in the city, a bit softer */
+  ui.sfx.music('flying', { vol: 0.12 });   /* 28 Nov: the flying music carries on in the city, a bit softer */
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
   ui.toast('เดินไปหายายยูซุ แล้วกดปุ่มคุย', 3500);
 }
