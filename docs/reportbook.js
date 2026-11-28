@@ -146,6 +146,7 @@ export function openReportBook(ui, tab = null, { buttons = null, fresh = false }
   let sel = -1;   /* -1: the summary page; a number: that card */
   return new Promise(res => {
     const d = document.createElement('div'); d.id = 'rbook'; document.body.appendChild(d);
+    try { fresh ? ui.sfx.win() : ui.sfx.pop(); } catch (e) { }   /* 28 Nov: a happy sound when the book opens */
     const btns = buttons || [{ t: 'ปิดสมุด', c: 'green' }];
     const close = v => { try { ui && ui.sfx && ui.sfx.click(); } catch (e) { } d.remove(); res(v); };
     const draw = () => {
@@ -191,7 +192,7 @@ export function openReportBook(ui, tab = null, { buttons = null, fresh = false }
       }
       d.innerHTML = `<div class="rb"><div class="pg l">${L}</div><div class="pg r">${Rt}
         <div class="btns">${btns.map((b, i) => `<button class="${b.c || 'ghost'}" data-b="${i}">${b.t}</button>`).join('')}</div></div><div class="tabs">${tabsHTML}</div></div>`;
-      d.querySelectorAll('.tabs [data-t]').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { try { ui.sfx.bad(); } catch (e) { } return; } try { ui.sfx.pop(); } catch (e) { } tab = b.dataset.t; sel = -1; fresh = false; draw(); });
+      d.querySelectorAll('.tabs [data-t]').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { try { ui.sfx.bad(); } catch (e) { } return; } try { ui.sfx.good ? ui.sfx.good() : ui.sfx.pop(); } catch (e) { } tab = b.dataset.t; sel = -1; fresh = false; draw(); });
       d.querySelectorAll('.cd[data-i]').forEach(b => b.onclick = () => { try { ui.sfx.click(); } catch (e) { } sel = +b.dataset.i === sel ? -1 : +b.dataset.i; draw(); });
       const bk = d.querySelector('.back'); if (bk) bk.onclick = () => { try { ui.sfx.click(); } catch (e) { } sel = -1; draw(); };
       d.querySelectorAll('[data-b]').forEach(b => b.onclick = () => close(+b.dataset.b));

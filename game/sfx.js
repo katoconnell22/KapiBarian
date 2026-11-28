@@ -63,6 +63,7 @@ export const sfx = {
   whoosh: () => noise(0.35, 0.12, 0, 300, 3000, 1.5),
   type: () => noise(0.025, 0.05, 0, 3000, 0, 4),
   step: () => noise(0.05, 0.05, 0, 500, 0, 2, 'lowpass'),
+  boom: () => { noise(0.9, 0.35, 0, 600, 40, 1, 'lowpass'); tone(70, 0.8, 'sine', 0.3, 0, 0.45); tone(48, 0.9, 'triangle', 0.2, 0.05, 0.6); },   /* 28 Nov: the superhero landing */
   hit: () => { noise(0.18, 0.2, 0, 900, 120, 1, 'lowpass'); tone(160, 0.2, 'sine', 0.15, 0, 0.5); },
   lose: () => [523, 494, 466, 392].forEach((f, i) => tone(f, 0.45, 'triangle', 0.08, i * 0.28, 0.98)),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.09, i * 0.11)),

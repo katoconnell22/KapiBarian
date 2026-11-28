@@ -113,6 +113,7 @@ export function createPhoneBattle(o) {
     $('#pbFo').innerHTML = [0, 1, 2].map(i => `<i class="${i < S.focus ? 'on' : ''}"></i>`).join('') + '<u>FOCUS</u>';
   };
   async function banner(kind, big, small = '') {
+    try { const S = o.ui.sfx; if (kind === 'miss') S.bad(); else if (kind === 'weak') S.hit(); else if (kind === 'cut') { S.hit(); setTimeout(() => S.good(), 180); } } catch (e) { }   /* 28 Nov: RESIST / HIT / WEAK sounds */
     const c = document.createElement('div');
     if (kind === 'cut') { c.className = 'pb-cut'; c.innerHTML = `<div class="sl"></div><img src="${o.me('happy')}" alt=""><b>${big}</b>${small ? `<i>${esc(small)}</i>` : ''}`; }
     else { c.className = 'pb-pow ' + kind; c.innerHTML = `<b>${big}</b>${small ? `<i>${esc(small)}</i>` : ''}`; }
@@ -303,6 +304,7 @@ export function createPhoneBattle(o) {
       const clearLines = () => lines.forEach(l => { l.classList.remove('tap', 'sel', 'hint'); l.dataset.n = ''; l.onclick = null; });
       const hurt = async (why) => {
         r.first_try = 0; r.wrong++; if (!r.demo) perfect = false; S.hp -= LV.dmg; bars();
+        try { o.ui.sfx.hit(); } catch (e) { }   /* 28 Nov: the virus hits Kapi */
         await fxHurt(LV.dmg);
         radio('💡 ' + why); o.log('g2_wrong', { hero: F.hid, turn: k });
         if (S.hp <= 0) { res('lost'); return true; } return false;

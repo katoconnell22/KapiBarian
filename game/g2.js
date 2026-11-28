@@ -769,7 +769,7 @@ async function cutIn(big, small) {
   document.body.appendChild(c); ui.sfx.whoosh(); await wait(1500); c.classList.add('out'); await wait(300); c.remove();
 }
 async function diveIn() {
-  ui.sfx.music(null, { fadeOut: 300 }); ui.sfx.sting('phone_dive'); setTimeout(() => ui.sfx.music('inside_the_phone'), 2600);
+  ui.sfx.music(null, { fadeOut: 300 }); ui.sfx.sting('phone_dive', 0.6);
   // in front of the grandmas: Yuzu's own phone powers up and Kapi shrinks into it, with real effects
   const P0 = player.position.clone();
   diveFx.on = true; const ph = diveFx.portal = makePortal(); const pp = ph.position.clone();
@@ -823,7 +823,7 @@ async function diveIn() {
   tn.classList.add('out'); setTimeout(() => tn.remove(), 400);
 }
 async function popOut() {
-  ui.sfx.music(null);
+  ui.sfx.music('flying', { vol: 0.28 });
   // Kapi tumbles out of Yuzu's phone; she sits dazed with stars, yuzu everywhere, Op and Tao staring
   const Y = CL.TH.obj; Y.rotation.x = -0.35; Y.position.y = -0.18; CL.TH.ry0 = 2.4; Y.rotation.y = 2.4;
   for (let i = 0; i < 3; i++) { const sm = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: '#FFE08A' })); scene.add(sm); diveFx.stars.push(sm); }
@@ -848,7 +848,7 @@ async function diveScene() {
     { who: 'me', text: 'ชุดนี้ดำดิ่งเข้าไปในมือถือได้... PHONE DIVE!', mood: 'surprised', emo: '!' },
   ]);
   $('#vn').classList.remove('clear'); st.focus = null;
-  await diveIn();
+  await diveIn(); ui.sfx.music('inside_the_phone', { vol: 0.2, fadeIn: 500 });   /* 28 Nov: starts as soon as Kapi is in, softer */
   arenaFx.enter();
   const out = await pb.run({ onLose: F => loseFight(F.hid) });
   st.results.push(...out); out.forEach(r => log('item_done', r));
@@ -970,9 +970,9 @@ async function intro() {
   const bossHome = boss.position.clone();
   await eotmOpening();
   // by the employee of the month frames: a handshake (storyboard panel 1)
-  boss.position.set(OF.x - 7.5, 0, OF.z + 0.1); boss.rotation.y = 0;
-  player.position.set(OF.x - 7.5, 0, OF.z + 1.25); player.rotation.y = Math.PI;
-  shot([OF.x - 2.6, 2.5, OF.z + 1.6], [OF.x - 7.7, 1.3, OF.z + 0.7], 50); camera.position.set(OF.x - 2.6, 2.5, OF.z + 1.6); lookCur.set(OF.x - 7.7, 1.3, OF.z + 0.7);
+  boss.position.set(OF.x - 7.5, 0, OF.z - 0.2); boss.rotation.y = 0;   /* 28 Nov: a step further apart, camera further back */
+  player.position.set(OF.x - 7.5, 0, OF.z + 1.9); player.rotation.y = Math.PI;
+  shot([OF.x - 1.6, 2.9, OF.z + 2.4], [OF.x - 7.6, 1.4, OF.z + 0.8], 50); camera.position.set(OF.x - 1.6, 2.9, OF.z + 2.4); lookCur.set(OF.x - 7.6, 1.4, OF.z + 0.8);
   await ui.wipeOut();
   const shake = tween(1400, k => { const y = Math.abs(Math.sin(k * Math.PI * 5)) * 0.06; boss.position.y = y; player.position.y = y; });
   await ui.say([
@@ -1061,7 +1061,7 @@ async function intro() {
   st.rider = false;   // the boss tumbles off on landing
   { const b0 = boss.position.clone(); tween(600, k => { boss.position.set(b0.x + k * 1.1, (b0.y) * (1 - k) + Math.sin(k * Math.PI) * 0.8, b0.z + k * 0.6); boss.rotation.x = k * Math.PI * 2; }).then(() => { boss.rotation.x = 0; }); }
   ui.sfx.bad(); burst(PAL.yuzu, player.position, 8); burst('#FFFFFF', player.position, 6);
-  const imp = document.createElement('div'); imp.id = 'impact'; imp.innerHTML = '<b>ตึ้ง!</b>'; document.body.appendChild(imp);
+  ui.sfx.boom && ui.sfx.boom(); const imp = document.createElement('div'); imp.id = 'impact'; imp.innerHTML = '<b>ตึ้ง!</b>'; document.body.appendChild(imp);
   document.body.classList.add('quake'); await wait(550); document.body.classList.remove('quake'); imp.remove();
   player.rotation.y = Math.PI; await wait(500);
   await ui.say([{ who: 'boss', text: 'ฮ่า ๆ เท่ไปเลย! ...เวียนหัวนิดหน่อย ผมกลับไปดูคดีที่ออฟฟิศนะ ฝากยายยูซุด้วย!', mood: 'happy', emo: '💦' }]);
@@ -1075,7 +1075,7 @@ async function gpsShots(ids) {
   camShot = null;
 }
 function startExplore() {
-  ui.sfx.music(null);   /* the city: the game's own light tune */
+  ui.sfx.music('flying', { vol: 0.28 });   /* 28 Nov: the flying music carries on in the city, a bit softer */
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
   ui.toast('เดินไปหายายยูซุ แล้วกดปุ่มคุย', 3500);
 }

@@ -1950,7 +1950,7 @@ async function intro() {
   await ui.wipeIn();
   await cloneScene();
   // ---- 4. back in the office: the boss's desk phone rings ----
-  ui.sfx.music(null);
+  ui.sfx.music('opening', { vol: 0.25 });
   player.position.set(DX, 0, DZ + 0.95); player.rotation.y = Math.PI;
   shot([DX + 1.6, 1.5, DZ + 2.4], [DX, 1.0, DZ], 50); camera.position.set(DX + 1.6, 1.5, DZ + 2.4); lookCur.set(DX, 1.0, DZ); LAP.draw('work');
   await ui.wipeOut();
@@ -2007,7 +2007,7 @@ async function intro() {
   startExplore();
 }
 function startExplore() {
-  ui.sfx.music(null);   /* the city: the game's own tune */
+  ui.sfx.music('scheme_bunny', { vol: 0.22 });   /* 28 Nov: the city at night, Bunnelius is out there */
   document.body.classList.add('noir');
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
   ui.toast('เดินไปที่จุด 🔍 แล้วกดปุ่มสืบ', 3500);

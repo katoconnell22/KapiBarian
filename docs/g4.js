@@ -591,7 +591,7 @@ const diaryEl = (() => { const d = document.createElement('div'); d.id = 'diary'
 const pick = sel => new Promise(r => { const h = e => { const b = e.target.closest(sel); if (!b || b.disabled) return; diaryEl.removeEventListener('click', h); r(b); }; diaryEl.addEventListener('click', h); });
 const MAP_SVG = `<svg viewBox="0 0 320 200" class="dmap"><rect width="320" height="200" rx="14" fill="#CFE8B8"/><path d="M0 150 Q80 120 150 160 T320 140 V200 H0Z" fill="#9FD3E6"/><path d="M40 40 L280 40" stroke="#E8CFA0" stroke-width="10"/><path d="M160 40 L160 170" stroke="#E8CFA0" stroke-width="10"/>
   <circle cx="250" cy="70" r="22" fill="#7DBA56"/><rect x="246" y="78" width="8" height="18" fill="#8A5A36"/><rect x="60" y="62" width="44" height="30" rx="4" fill="#F4A72C"/><rect x="200" y="22" width="60" height="14" rx="4" fill="#B8B0A8"/><rect x="46" y="150" width="40" height="8" fill="#A0673A"/></svg>`;
-async function readPage(P) { ui.sfx.music(null);   /* 28 Nov music */
+async function readPage(P) { ui.sfx.music('flashback', { vol: 0.2 });   /* 28 Nov music */
   window.__g4P = P;   // test hook (read only)
   const miss = { place: 0, proof: 0 }, t0 = performance.now();
   diaryEl.innerHTML = `<div class="dbook"><div class="dpage"><div class="dhead"><b>${esc(P.title || 'ไดอารี่ของบันนีเลียส')}</b><span>${esc(P.sub || `หน้า ${P.no} · ${P.date}`)}</span></div>
@@ -813,7 +813,7 @@ const ROUNDS = [
     story: [{ who: 'me', text: 'ตอนแรกเธอตั้งใจดีจริง ๆ... แต่พอปล่อยให้ AI เขียนแทนโดยไม่ตรวจ มันก็เก็บข้อมูลมากขึ้นเรื่อย ๆ จนกลายเป็นมิจฉาชีพเสียเอง', mood: 'worried' }, { who: 'me', text: 'ประกาศนี้ส่งมาจากร้าน BUNNY FIX ที่ลานกลางเมือง เธออยู่ที่นั่นตอนนี้!', mood: 'surprised', emo: '!' }] },
 ];
 let aiCss = false;
-async function aiRound(R, i) { if (!i) ui.sfx.music(null);   /* 28 Nov music */
+async function aiRound(R, i) { if (!i) ui.sfx.music('inside_the_booth', { vol: 0.2 });   /* 28 Nov music */
   window.__g4R = R;   // test hook (read only)
   const t0 = performance.now();
   if (!aiCss) { aiCss = true; const c = document.createElement('style'); c.textContent = `
@@ -886,7 +886,7 @@ let sirenOn = false;
 idle.push((dt, t) => { if (!car.visible) return; const on = sirenOn ? Math.floor(t * 6) % 2 : -1; carLights.forEach(([b, l, c], i) => { const lit = on === i; b.material.color.set(lit ? c : '#3A3A44'); l.intensity = lit ? 9 : 0; }); });
 idle.push((dt, t) => cops.forEach(c => { if (c.visible && !c.userData.busy) animateCapy(c, dt, false, t); }));
 
-async function talkToBoss() { ui.sfx.music(null);   /* 28 Nov music */
+async function talkToBoss() { ui.sfx.music('opening', { vol: 0.25 });   /* 28 Nov music */
   night(true, false); lampN.intensity = 8; memory(false); if (bunFrame) bunFrame.visible = true;
   placeOnly(boss, kapi); boss.userData.busy = true; kapi.userData.busy = false; bandage.visible = false;
   boss.position.set(-8.2, 0, -1.2); boss.rotation.y = 1.3;   // stands clear of the photo wall, so Kapi's taped-on photo shows
