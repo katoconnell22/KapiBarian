@@ -541,3 +541,9 @@ Played every scene with bots on phone (750x312) and laptop, Thai and English, al
 * Game 4 city scenes: the HQ door is now at the foot of the Anti-Fraud Org tower in the city; BUNNY FIX has real shophouses behind it and lanterns; both use Game 3's evening lighting (`night(on, rain, city)`).
 * Mr. Monkey: removed the hip filler block on his bottom; surprised face only raises his brows (portrait.js); in Game 3 the booth CCTV is hidden from the window view and the booth lamp moves above him, so nothing sits on his face.
 * Game 3 stamp: the whole stamp + ink pad is now the tap area (`stampHit` in g3.js).
+
+## 28 Nov (night): report book redesign
+* `game/reportbook.js` redrawn as a scrapbook: squared paper, Kapi polaroid, a result sticker (เยี่ยมมาก!/ดีมาก!/สู้ ๆ นะ!), a strip of counts (first try, with help, missed, time), big emoji sticker cards stamped ✅ 🔁 ❌, and doodles.
+* The right page is never empty: before a card is tapped it shows 🌟 what went well, 🎯 what to practise (with each card's tip), 💡 one thing to try, and Mr. Monkey's line. Tapping a card shows that task; "กลับไปหน้าสรุป" goes back.
+* Tab 5 has a "Smart Reader" certificate with the player's name, total counts and one row per reading skill.
+* Same data as before (saveReport in each game), so nothing else changed. English strings are in i18n_en.js.
