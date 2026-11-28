@@ -2152,6 +2152,7 @@ export const EXACT = {
 "อย่าเชื่อแค่ที่ AI สรุปให้ อ่านต้นฉบับเต็ม ๆ แล้วหาบรรทัดที่ AI ตัดออก": "Don't just trust the AI summary. Read the full text and find the lines the AI left out.",
 "ใบประกาศนักอ่านรู้ทัน": "Smart Reader Certificate",
 "อ่านจบทั้ง 4 ภารกิจของ Anti-Fraud Org": "Finished all 4 Anti-Fraud Org missions",
+"ช่วงนี้เขาคิดถึงหนูบันนีบ่อย ๆ พูดถึงทุกวันเลย": "He misses Little Bunny a lot lately. He talks about her every day.",
 "เก็บการ์ด": "Keep card",
 "🔍 ภารกิจ: หาคำในหน้าขวา": "🔍 Quest: find the word on the right page",
 "ที่มีความหมายแบบนี้ แล้วแตะคำนั้น 👉": "that means this, then tap it 👉",

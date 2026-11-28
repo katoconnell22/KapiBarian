@@ -165,7 +165,7 @@ animated.push((t, dt) => DUCKS.forEach((o, i) => { o.a += dt * 0.12; const x = L
   cyl(0.06, 0.06, 0.7, PIER.x0 + 0.1, 0.35, PIER.z + PIER.w / 2 - 0.05, '#8C5A33'); cyl(0.06, 0.06, 0.7, PIER.x0 + 0.1, 0.35, PIER.z - PIER.w / 2 + 0.05, '#8C5A33');
   // a little rowboat tied up beside the pier
   const boat = new THREE.Group(); boat.position.set(-10.6, -0.12, PIER.z - 1.5); scene.add(boat);
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 14, 1, false, 0, Math.PI), T('#D9603B')); hull.rotation.z = Math.PI / 2; hull.rotation.y = Math.PI / 2; hull.scale.set(1, 1, 0.55); hull.position.y = 0.02; boat.add(hull);
+  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 14, 1, false, 0, Math.PI), T('#D9603B')); hull.rotation.set(0, 0, -Math.PI / 2);   /* 28 Nov: lies flat with the open side up (it stood on end like a red pipe) */ hull.scale.set(1, 1, 0.55); hull.position.y = 0.02; boat.add(hull);
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.9), T('#C98A55')); seat.position.y = 0.0; boat.add(seat);
   animated.push(t => { boat.position.y = -0.12 + Math.sin(t * 1.2) * 0.03; boat.rotation.z = Math.sin(t * 0.9) * 0.04; });
   signBoard(scene, 'ท่าน้ำบึงคาปี้', -6.4, 1.6, -0.2, -0.6, 2.0);
@@ -473,7 +473,8 @@ place(scene, F('stall-stool'), { x: NPC.moji.at[0] + 0.05, z: NPC.moji.at[1], s:
   };
   n.noTurn = true;
   // 2026-11-27: Grandpa is no longer in Game 1 (only 3 people to find). Hide him and his fishing gear, then drop him from the cast.
-  n.act(0, 0, false); o.visible = false; n.col.r = 0; delete NPC.moji;
+  /* 28 Nov: he is back on his stool fishing (scenery only: not one of the 3 people to find) */
+  const act = n.act; animated.push((t, dt) => act(t, dt || 0.016, true)); delete NPC.moji;
 }
 { // แม่มะนาว arranging fruit on her stall
   const n = NPC.manao, o = n.obj, L = o.userData.limbs;

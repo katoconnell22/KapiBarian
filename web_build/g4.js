@@ -22,6 +22,7 @@ import { levelFrom, saveRatio, prevRatio, growthHTML } from './level.js';
 import { track, trackLive } from './tracker.js';
 import { saveReport, openReportBook, starsFor, loadReports } from './reportbook.js';
 import { reportFace } from './reportface.js';
+import { t as tr } from './i18n.js';
 import { buildVillage, VILLAGE_MODELS } from './village.js';   /* 28 Nov: the real Game 1 village */
 
 const $ = s => document.querySelector(s);
@@ -483,7 +484,7 @@ const PAGES = {
       ['y1', 'ปู่โมจิ ออกจากบ้านตั้งแต่ตีห้า ป่านนี้ยังไม่กลับเลย'],
       ['y2', 'เขาหยิบคันเบ็ดอันเก่า ที่หนูบันนีเคยซ่อมให้ ติดมือไปด้วย'],
       ['y3', 'บอกว่าจะไปนั่งปลายไม้กระดานที่ยื่นลงไปในน้ำ'],
-      ['y4', 'ที่ประจำที่เขากับหนูบันนีเคยนั่งรอปลากินเบ็ดด้วยกัน'],
+      ['y4', 'ช่วงนี้เขาคิดถึงหนูบันนีบ่อย ๆ พูดถึงทุกวันเลย'],   /* 28 Nov: no longer hints at the pier, so exactly 2 lines prove it */
       ['y5', 'ถ้าใครเจอ บอกเขาด้วยว่ายายทำแกงส้มไว้แล้ว'],
     ],
     q: 'ปู่โมจิอยู่ที่ไหน?',
@@ -495,10 +496,10 @@ const PAGES = {
     ],
     ok: 'pier',
     why: { park: 'สวนในเมืองไม่มีน้ำให้ตกปลา ลองหาบรรทัดที่บอกว่าปู่ถืออะไรไป', market: 'โน้ตไม่ได้พูดถึงการซื้อของเลย ปู่ถืออะไรออกไป แล้วไปนั่งตรงไหน?', tree: 'ต้นไม้ใหญ่เป็นที่ของยายกับหนูบันนี แต่โน้ตบอกว่าปู่ไปนั่งบนอะไรที่ยื่นลงไปในน้ำ' },
-    need: [['y2', 'y3'], ['y2', 'y4'], ['y3', 'y4']],   /* 28 Nov: rod, plank into the water and waiting for fish all point to the pier: any 2 of them count */
+    need: ['y2', 'y3'],
     proof: 'แตะ 2 บรรทัดที่รวมกันแล้ว บอกว่าปู่อยู่ที่นั่น',
     proofHint: 'หาบรรทัดที่บอกว่าปู่ถืออะไรไป กับบรรทัดที่บอกว่าเขาไปนั่งตรงไหน',
-    got: 'คันเบ็ด ไม้กระดานที่ยื่นลงไปในน้ำ และการนั่งรอปลา = ท่าน้ำริมบึง!',
+    got: 'คันเบ็ด + ไม้กระดานที่ยื่นลงไปในน้ำ = ท่าน้ำริมบึง!',
   },
   p1: {
     no: 1, date: 'วันที่ 1 (คืนที่ออกจาก HQ)',
@@ -597,7 +598,7 @@ async function readPage(P) {
       ${P.lines.map(([k, t]) => k === 'memo' ? t : `<p class="dl" data-k="${k}">${esc(t)}</p>`).join('')}</div>
     <div class="dside"><div class="dq"><small>คำถาม</small><h3>${esc(P.q)}</h3></div>${MAP_SVG}<div class="dplaces">${P.places.map(([k, n, d]) => `<button data-p="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div><div class="dhint"></div></div></div>`;
   diaryEl.classList.remove('hidden'); diaryEl.classList.remove('proof'); ui.sfx.pop();
-  const hint = t => { const h = diaryEl.querySelector('.dhint'); h.textContent = t; h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); };
+  const hint = t => { const h = diaryEl.querySelector('.dhint'); h.textContent = tr(t); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); };
   if (P.memo) {   // first: what did Mr. Monkey's full memo really mean?
     const M = P.memo; miss.memo = 0; miss.memoProof = 0;
     diaryEl.classList.add('memo');
@@ -755,12 +756,7 @@ async function theCall() {
    LX, LZ: a spot on the east shore where the pier starts, used for Kapi's walk in and the wide shot. */
 const LAKE4 = VIL.LAKE, PIER4 = VIL.PIER, LX = PIER4.x1 - 3.5, LZ = PIER4.z;   /* LX + 5 is where Game 1's path meets the pier */
 {
-  /* Game 4's own props on the pier: a rowboat tied up beside it and Grandpa's fish basket */
-  const boat = new THREE.Group(); boat.position.set(PIER4.x0 + 2.4, -0.12, PIER4.z - 1.6); scene.add(boat);
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 14, 1, false, 0, Math.PI), T('#D9603B')); hull.rotation.z = Math.PI / 2; hull.rotation.y = Math.PI / 2; hull.scale.set(1, 1, 0.55); hull.position.y = 0.02; boat.add(hull);
-  box(0.1, 0.06, 0.9, 0, 0, 0, '#C98A55', boat);
-  { const bk = cyl(0.28, 0.22, 0.3, PIER4.x0 + 1.1, 0.17, PIER4.z + 0.5, '#C9A16C'); void bk; }   // Grandpa's fish basket
-  idle.push((dt, t) => { boat.position.y = -0.12 + Math.sin(t * 1.2) * 0.03; boat.rotation.z = Math.sin(t * 0.9) * 0.04; });
+  { const bk = cyl(0.28, 0.22, 0.3, PIER4.x0 + 1.6, 0.17, PIER4.z + 0.5, '#C9A16C'); void bk; }   // Grandpa's fish basket (the boat and stool come with the Game 1 village)
 }
 const moji = makeCapy({ polo: PAL.pine, trim: '#2B5636', collar: PAL.cream, scarf: '#C98A55', scarfDark: '#9C6638', scarfLight: '#E0AC7A', hideBag: true, hideCrest: true, fur: '#A5703F' });
 { const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), T('#FFF8EC')); m.scale.y = 0.7; hat(moji, m, 0.08);
@@ -777,7 +773,7 @@ async function toThePier() {
   placeOnly(kapi); moji.visible = true; kapi.userData.busy = true;
   /* Grandpa sits at the end of the pier, legs over the water, rod out */
   const ML = moji.userData.limbs || {};
-  moji.position.set(PIER4.x0 + 0.55, 0.42, PIER4.z + 0.1); moji.rotation.y = -Math.PI / 2 + 0.35;
+  moji.position.set(VIL.MOJI[0], 0.42, VIL.MOJI[1]); moji.rotation.y = -Math.PI / 2;   /* on his stool, like Game 1 */
   if (ML.legR) ML.legR.rotation.x = -1.35; if (ML.legL) ML.legL.rotation.x = -1.35; if (ML.armR) ML.armR.rotation.x = -1.1; if (ML.armL) ML.armL.rotation.x = -0.9;
   kapi.position.set(LX + 8, 0, LZ + 7);   /* on Game 1's path from the square, south-east of the lake */
   shot([LX + 11, 7, LZ + 12], [LX - 3, 0, LZ - 0.5]);   /* wide shot: the whole lake, like Game 1 */
@@ -837,7 +833,7 @@ async function aiRound(R, i) {
     <div class="aibox"><small>🤖 บันนีชิลด์ AI สรุปให้ · ลงท้าย AF-04-17</small>${R.ai.map(([t, tw]) => tw ? `<span class="tw">${esc(t)}</span>` : `<span>${esc(t)}</span>`).join('')}<span class="tag">AI เปลี่ยนความหมาย</span></div>
     <div class="dq"><small>คำถาม</small><h3>${esc(R.q)}</h3></div><div class="dplaces one aiq">${order.map(k => `<button data-x="${k}"><b>${esc(R.opts[k])}</b></button>`).join('')}</div><div class="dhint"></div></div></div>`;
   diaryEl.classList.remove('hidden', 'proof', 'memo', 'mproof'); ui.sfx.pop();
-  const hint = t => { const h = diaryEl.querySelector('.dhint'); h.textContent = t; h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); };
+  const hint = t => { const h = diaryEl.querySelector('.dhint'); h.textContent = tr(t); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); };
   if (i === 0) {
     await tutor({ targets: ['#diary .dpage', '#diary .aibox'], arrow: '#diary .aibox', text: 'ซ้ายคือต้นฉบับที่เชื่อได้ ส่วนกล่องม่วงคือ AI สรุปให้ คำสีแดงคือจุดที่ AI เปลี่ยนความหมาย', pos: 'left' });
     await tutor({ targets: ['#diary .dq', '#diary .aiq'], arrow: '#diary .aiq', text: 'เลือกว่าต้นฉบับหมายความว่าอะไร ตอบจากต้นฉบับ ไม่ใช่จากที่ AI บอก ทำ 2 รอบ ได้รหัสครบ = รู้ว่าเธออยู่ที่ไหน', pos: 'left' });

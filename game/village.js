@@ -119,8 +119,9 @@ export function buildVillage(world, { x: OXV = 0, z: OZV = 0, market = true, rad
     cyl(0.06, 0.06, 0.7, PIER.x0 + 0.1, 0.35, PIER.z + PIER.w / 2 - 0.05, '#8C5A33'); cyl(0.06, 0.06, 0.7, PIER.x0 + 0.1, 0.35, PIER.z - PIER.w / 2 + 0.05, '#8C5A33');
     // a little rowboat tied up beside the pier
     const boat = new THREE.Group(); boat.position.set(-10.6, -0.12, PIER.z - 1.5); scene.add(boat);
-    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 14, 1, false, 0, Math.PI), T('#D9603B')); hull.rotation.z = Math.PI / 2; hull.rotation.y = Math.PI / 2; hull.scale.set(1, 1, 0.55); hull.position.y = 0.02; boat.add(hull);
+    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 14, 1, false, 0, Math.PI), T('#D9603B')); hull.rotation.set(0, 0, -Math.PI / 2);   /* 28 Nov: lies flat with the open side up (it stood on end like a red pipe) */ hull.scale.set(1, 1, 0.55); hull.position.y = 0.02; boat.add(hull);
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.9), T('#C98A55')); seat.position.y = 0.0; boat.add(seat);
+    place(scene, F('stall-stool'), { x: -12.5 + 0.05, z: -1.4, s: 1.6 });   /* Grandpa Moji's stool, same spot as Game 1 */
     animated.push(t => { boat.position.y = -0.12 + Math.sin(t * 1.2) * 0.03; boat.rotation.z = Math.sin(t * 0.9) * 0.04; });
     signBoard(scene, 'ท่าน้ำบึงคาปี้', -6.4, 1.6, -0.2, -0.6, 2.0);
   }
@@ -310,5 +311,5 @@ export function buildVillage(world, { x: OXV = 0, z: OZV = 0, market = true, rad
   box(2.4, 0.12, 0.5, 6.0, 0.5, 20.6, '#C98A55'); [5.0, 7.0].forEach(x => box(0.1, 0.5, 0.4, x, 0.25, 20.6, '#9C6638'));
   
   const W = (x, z) => [x + OXV, z + OZV];
-  return { group: scene, LAKE: { ...LAKE, x: LAKE.x + OXV, z: LAKE.z + OZV }, PIER: { ...PIER, x0: PIER.x0 + OXV, x1: PIER.x1 + OXV, z: PIER.z + OZV }, W };
+  return { group: scene, MOJI: [-12.5 + OXV, -1.4 + OZV], LAKE: { ...LAKE, x: LAKE.x + OXV, z: LAKE.z + OZV }, PIER: { ...PIER, x0: PIER.x0 + OXV, x1: PIER.x1 + OXV, z: PIER.z + OZV }, W };
 }
