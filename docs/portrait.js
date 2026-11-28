@@ -19,7 +19,7 @@ function eyeSpots(obj) {
   });
 }
 
-function overlay(ctx, spots, mood) {
+function overlay(ctx, spots, mood, monkey = false) {
   if (!mood || mood === 'neutral') return;
   const ink = '#2A1C14';
   // sample skin colour above the eye nearest the camera (largest), use it for both eyes
@@ -36,8 +36,13 @@ function overlay(ctx, spots, mood) {
       ctx.fillStyle = fur; ctx.fillRect(x - r * 1.3, y - r * 1.4, r * 2.6, r * 1.35);
       ctx.beginPath(); ctx.moveTo(x - r, y - r * 0.05); ctx.lineTo(x + r, y - r * 0.05); ctx.stroke();
     } else if (mood === 'surprised') {
+      if (monkey) {   /* 28 Nov: Mr. Monkey keeps his own eyes; only his brows jump up in a high arch */
+        ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, r * 0.32);
+        ctx.beginPath(); ctx.arc(x, y - r * 0.9, r * 1.15, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      } else {
       ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, y, r * 1.3, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - r * 0.4, y - r * 0.45, r * 0.38, 0, 7); ctx.fill();
+      }
     } else if (mood === 'worried') {
       ctx.beginPath(); ctx.moveTo(x - r * 1.1, y - r * (side < 0 ? 1.7 : 2.4)); ctx.lineTo(x + r * 1.1, y - r * (side < 0 ? 2.4 : 1.7)); ctx.stroke();
     }
@@ -70,7 +75,7 @@ export function portrait(look, { side = 'L', mood = 'neutral', build, extra, key
     const a = e.p.clone().project(cam), b = e.p.clone().add(new THREE.Vector3(e.r, 0, 0)).project(cam);
     return { x: (a.x + 1) / 2 * W, y: (1 - a.y) / 2 * H, r: Math.max(5, Math.abs(b.x - a.x) / 2 * W) };
   });
-  overlay(ctx, spots, mood);
+  overlay(ctx, spots, mood, !!(c.userData && c.userData.agent));
   const url = cv.toDataURL('image/png');
   cache.set(ck, url);
   return url;

@@ -7,7 +7,7 @@
 //     He only hears half of what Mr. Monkey says.
 //  4. He walks out of HQ with his things tied in a cloth on a stick. The door shuts behind him.
 import * as THREE from 'three';
-import { PAL, preload, loadCapy, place, makeCapy, animateCapy, hat, skyAndClouds, gradTex, path, signBoard } from './world.js';
+import { PAL, preload, loadCapy, place, makeCapy, animateCapy, hat, skyAndClouds, gradTex, path, signBoard, shophouses, lanterns } from './world.js';
 import { makeBunnelius, animateBunnelius } from './bunnelius.js';
 import { makeBaboon, animateMonkey } from './monkey.js';
 import { makeCritter, animateCritter } from './critters.js';
@@ -22,6 +22,7 @@ import { levelFrom, saveRatio, prevRatio, growthHTML } from './level.js';
 import { track, trackLive } from './tracker.js';
 import { saveReport, openReportBook, starsFor, loadReports } from './reportbook.js';
 import { reportFace } from './reportface.js';
+import { buildVillage, VILLAGE_MODELS } from './village.js';   /* 28 Nov: the real Game 1 village */
 
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
@@ -78,7 +79,7 @@ function canvasTex(w, h, draw) { const cv = document.createElement('canvas'); cv
 // ---------- load ----------
 const F = n => `assets/fantasy/${n}.glb`, S = n => `assets/suburban/${n}.glb`, FD = n => `assets/food/${n}.glb`, FO = n => `assets/forest/${n}.glb`;
 await loadCapy();
-await preload([...CITY_MODELS, F('fountain-round-detail'), S('tree-large'), S('planter'), S('fence-1x3'), F('tree'), F('tree-high-round'), F('hedge'), F('stall-bench'), F('lantern'), FD('orange'), FD('lemon'), FD('carrot'), FD('mug'), FD('cup-coffee'), FD('banana'), FO('plant')], p => $('#loading .bar i').style.width = (20 + p * 80) + '%');
+await preload([...CITY_MODELS, ...VILLAGE_MODELS, F('fountain-round-detail'), S('tree-large'), S('planter'), S('fence-1x3'), F('tree'), F('tree-high-round'), F('hedge'), F('stall-bench'), F('lantern'), FD('orange'), FD('lemon'), FD('carrot'), FD('mug'), FD('cup-coffee'), FD('banana'), FO('plant')], p => $('#loading .bar i').style.width = (20 + p * 80) + '%');
 const fruit = (n, s, tint) => { const o = place(scene, FD(n), { s, tint }); scene.remove(o); return o; };
 
 // ---------- characters ----------
@@ -141,23 +142,17 @@ const fishFace = portrait({ kapi: true }, { side: 'R', mood: 'happy', build: () 
 
 // ================= set 2: the village, under the big tree =================
 const VX = 70, VZ = 0;
+/* 28 Nov: the real Game 1 village (village.js). The big tree spot (VX, VZ) sits on the grass east of the main path,
+   south of the hot spring, so Kapi walks in from the gate like in Game 1. */
+const VIL_AT = { x: 4.0, z: 9.0 };   /* where (VX, VZ) is in Game 1's own coordinates */
+const VIL = buildVillage(scene, { x: VX - VIL_AT.x, z: VZ - VIL_AT.z, market: false });
 {
-  const g = new THREE.Mesh(new THREE.CircleGeometry(26, 40), T('#9ED37A')); g.rotation.x = -Math.PI / 2; g.position.set(VX, 0.01, VZ); g.receiveShadow = true; scene.add(g);
-  const pth = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 24), T('#E8CFA0')); pth.rotation.x = -Math.PI / 2; pth.position.set(VX + 3.4, 0.02, VZ); pth.receiveShadow = true; scene.add(pth);
   { const tg = new THREE.Group(); tg.position.set(VX - 1.0, 0, VZ - 1.7); scene.add(tg);   // the big shade tree
     const tr = cyl(0.32, 0.5, 2.6, 0, 1.3, 0, '#8A5A36', tg, 10); tr.rotation.z = 0.05;
     [[-0.5, 2.4, 0.3, -0.6], [0.6, 2.6, -0.2, 0.5]].forEach(([x, y, z, r]) => { const br = cyl(0.12, 0.18, 1.3, x * 0.6, y - 0.3, z * 0.6, '#8A5A36', tg, 8); br.rotation.z = r; });
     [[0, 3.6, 0, 1.6], [-1.2, 3.1, 0.3, 1.15], [1.2, 3.2, -0.2, 1.2], [0.3, 3.0, 1.0, 1.05], [-0.4, 3.3, -1.0, 1.1], [0.6, 4.3, 0.2, 1.0]].forEach(([x, y, z, r], i) => ball(r, x, y, z, i % 2 ? '#7DBA56' : '#8CC963', tg));
     for (let i = 0; i < 5; i++) { const rt = cyl(0.08, 0.14, 0.6, Math.cos(i * 1.26) * 0.55, 0.12, Math.sin(i * 1.26) * 0.55, '#7A4A26', tg, 6); rt.rotation.set(Math.sin(i * 1.26) * 1.2, 0, -Math.cos(i * 1.26) * 1.2); } }
-  [[VX - 8, VZ - 6, 1.6], [VX + 8, VZ - 7, 1.4], [VX - 10, VZ + 2, 1.5], [VX + 9.5, VZ + 1, 1.7]].forEach(([x, z, s]) => place(scene, F('tree-high-round'), { x, z, s }));
   { const bg = new THREE.Group(); bg.position.set(VX + 0.9, 0, VZ - 0.5); bg.rotation.y = -0.5; scene.add(bg); box(1.3, 0.07, 0.4, 0, 0.42, 0, '#C98A55', bg); box(1.3, 0.3, 0.06, 0, 0.62, -0.18, '#C98A55', bg); [-0.55, 0.55].forEach(x => box(0.07, 0.42, 0.36, x, 0.21, 0, '#7A4A26', bg)); }
-  // Grandma Yuzu's stilt house behind the tree
-  const h = new THREE.Group(); h.position.set(VX + 4.6, 0, VZ - 4.6); h.rotation.y = -0.4; scene.add(h);
-  [[-1.4, -1.1], [1.4, -1.1], [-1.4, 1.1], [1.4, 1.1]].forEach(([x, z]) => cyl(0.1, 0.1, 1.0, x, 0.5, z, '#7A4A26', h));
-  box(3.2, 1.6, 2.6, 0, 1.8, 0, '#E8CFA0', h); box(0.7, 1.1, 0.06, 0.6, 1.6, 1.31, '#A0673A', h); box(0.6, 0.5, 0.06, -0.8, 1.9, 1.31, '#BFE6E0', h);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.7, 4), T('#D9603B')); roof.position.set(0, 3.45, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(1.2, 1, 1); roof.castShadow = true; h.add(roof);
-  for (let i = 0; i < 4; i++) { const st2 = box(1.2, 0.08, 0.35, 0.6, 0.15 + i * 0.25, 1.6 + i * -0.0 + (3 - i) * 0.3, '#A0673A', h); }
-  place(scene, F('hedge'), { x: VX - 5, z: VZ + 3.5, s: 1.4 }); place(scene, S('planter'), { x: VX + 2.2, z: VZ + 2.4, s: 1.2 });
 }
 const phone = new THREE.Group(); box(0.13, 0.22, 0.03, 0, 0, 0, '#3B3F4A', phone); const phScr = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.18), new THREE.MeshBasicMaterial({ color: '#BFE6FF' })); phScr.position.z = 0.017; phone.add(phScr); scene.add(phone);
 const carrot = place(scene, FD('carrot'), { s: 1.6 }); carrot.visible = false;
@@ -172,7 +167,7 @@ const bandage = new THREE.Group(); { const b1 = new THREE.Mesh(new THREE.TorusGe
 bandage.visible = false; bun.userData.head.add(bandage);
 
 // ================= set 2b: the morning market, at the north edge of the village =================
-const MX = VX - 7, MZ = VZ + 7;
+const MX = VX - VIL_AT.x, MZ = VZ - VIL_AT.z - 10.2;   /* Game 1's market lane */
 const stall = (x, z, ry, roof, label) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
   box(2.0, 0.9, 0.8, 0, 0.45, 0, '#E8CFA0', g); box(2.1, 0.06, 0.9, 0, 0.92, 0, '#C98A55', g);
@@ -185,7 +180,6 @@ const stall = (x, z, ry, roof, label) => {
   return g;
 };
 {
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), T('#E8CFA0')); ground.rotation.x = -Math.PI / 2; ground.position.set(MX, 0.015, MZ); ground.receiveShadow = true; scene.add(ground);
   stall(MX - 2.6, MZ - 1.4, 0.15, '#7FB8C9', 'แผง 10'); stall(MX + 2.6, MZ - 1.4, -0.15, '#F2A7BE', 'แผง 11');
   const s12 = stall(MX, MZ - 1.8, 0, '#8DBF5A', 'แผง 12');
   [[-0.5, '#C9302C'], [0, '#E0A030'], [0.5, '#8DBF5A']].forEach(([x, c]) => { cyl(0.2, 0.18, 0.22, x, 1.06, 0.05, '#8E8698', s12); ball(0.16, x, 1.12, 0.05, c, s12).scale.y = 0.35; });   // curry pots
@@ -213,7 +207,16 @@ const kioskScreens = [];
   [[-6.2, 5.6, 2.4], [6.2, 5.6, -2.4], [-6.6, -4.6, 0.8], [6.6, -4.6, -0.8]].forEach(([x, z, r]) => place(city, F('stall-bench'), { x, z, ry: r, s: 1.6 }));
   [[-7.6, 0], [7.6, 0], [0, 7.6], [-5.4, -5.4], [5.4, -5.4], [-5.4, 5.4], [5.4, 5.4]].forEach(([x, z]) => place(city, F('lantern'), { x, z, s: 1.6 }));
   /* keep: the kiosk's slot, the coffee shop's corner, and the kerb where the police car drives */
-  thaiCity(city, { keep: [[5.0, 11.8, 14.4, 17.8], [14.4, 17.8, 5.0, 11.8], [17, 20, 11.4, 14.4]], extras: true, traffic: false });
+  thaiCity(city, { keep: [[5.0, 11.8, 14.4, 17.8], [14.4, 17.8, 5.0, 11.8], [17, 20, 11.4, 14.4], [-7.6, 7.6, -24, -13.6]], extras: true, traffic: false });
+  /* 28 Nov: dressed like Game 3's city: the Anti-Fraud Org tower north of the plaza, trees, planters, bunting, water in the fountain */
+  { const HQT = new THREE.Group(); HQT.position.set(0, 0, -21); city.add(HQT);
+    box(5.6, 13, 4.2, 0, 6.5, 0, '#7FCFC4', HQT); for (let y = 2.2; y < 13; y += 1.5) box(5.8, 0.22, 4.4, 0, y, 0, PAL.cream, HQT); box(5.9, 0.6, 4.5, 0, 13.2, 0, PAL.river, HQT);
+    for (let y = 2.9; y < 12.5; y += 1.5) [-1.8, 0, 1.8].forEach(x => { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), new THREE.MeshBasicMaterial({ color: (x + y * 3) % 2 > 1 ? '#FFE9A0' : '#5E7FA8' })); w.position.set(x, y, 2.12); HQT.add(w); }); }
+  [[-23, 5], [23, 2], [-4.6, 15.6], [23, -9], [-23, -5]].forEach(([x, z], i) => place(city, F(i % 2 ? 'tree-high-round' : 'tree'), { x, z, s: 1.5 }));
+  [[-9.6, -9.6], [9.6, -9.6], [-9.6, 9.6], [9.6, 9.6]].forEach(([x, z]) => place(city, S('planter'), { x, z, s: 2.4 }));
+  { const cols = [PAL.yuzu, PAL.sakura, PAL.teal, PAL.meadow, PAL.cream];
+    [[-5.4, -5.4, 5.4, -5.4], [-5.4, 5.4, 5.4, 5.4]].forEach(([x0, z0, x1, z1]) => { for (let i = 0; i <= 12; i++) { const k = i / 12, f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 3), T(cols[i % 5])); f.position.set(x0 + (x1 - x0) * k, 3.4 - Math.sin(k * Math.PI) * 0.5, z0 + (z1 - z0) * k); f.rotation.x = Math.PI; city.add(f); } }); }
+  { const wt = new THREE.Mesh(new THREE.CircleGeometry(1.55, 32), new THREE.MeshToonMaterial({ color: PAL.teal, gradientMap: gradTex, transparent: true, opacity: 0.9 })); wt.rotation.x = -Math.PI / 2; wt.position.set(0, 0.62, 0); city.add(wt); }
   city.children.slice().forEach(o => { if (Math.abs(o.position.x - 12.8) < 0.3 && Math.abs(o.position.z - 12.8) < 0.3) city.remove(o); });   /* the traffic cone on the police car's stop */
   /* the closed coffee shop on the corner across the road (front faces the street, west) */
   { const cs0 = new THREE.Group(); cs0.position.set(CX + 16.2, 0, CZ + 8.4); cs0.rotation.y = -Math.PI / 2; scene.add(cs0);
@@ -221,7 +224,7 @@ const kioskScreens = [];
     const cs = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#5A3E2E'; c.fillRect(0, 0, w, h); c.fillStyle = '#FFE9C9'; c.font = '700 40px Mali'; c.textAlign = 'center'; c.fillText('COFFEE', w / 2, 46); });
     const cm = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.6), new THREE.MeshBasicMaterial({ map: cs })); cm.position.set(0, 2.75, 0.04); cs0.add(cm); }
   /* either side of the kiosk in its slot: a back wall and planters, so the gap reads as a little lot */
-  box(6.4, 2.2, 0.2, CX + 8.4, 1.1, CZ + 17.4, '#B8AFA4');
+  shophouses(scene, { x: CX + 8.4, z: CZ + 17.4, ry: Math.PI, n: 2, seed: 44 });   /* 28 Nov: real shophouses behind the kiosk (was a grey wall) */
   [[CX + 5.9, CZ + 15.2], [CX + 10.9, CZ + 15.2]].forEach(([x, z]) => place(scene, S('planter'), { x, z, s: 1.2 }));
   // the kiosk: a small hut, BUNNY FIX sign, purple light through the window
   const k = new THREE.Group(); k.position.set(CX + 8.4, 0, CZ + 16.0); k.rotation.y = Math.PI; scene.add(k);   /* in the gap in the shophouse row, facing the plaza */
@@ -241,14 +244,14 @@ const kioskScreens = [];
   k.add(evil); evil.position.set(0.1, 0.72, -0.35); evil.rotation.y = Math.PI;   // sitting on the desk edge, back to the window
   scene.userData.kiosk = k;
   [[6.0, 13.9], [10.8, 13.9], [14.1, 10.0]].forEach(([x, z]) => { cyl(0.06, 0.08, 3.4, CX + x, 1.7, CZ + z, '#3B3F4A'); ball(0.2, CX + x, 3.5, CZ + z, '#FFE9A0'); });
+  lanterns(scene, [CX + 6.0, CZ + 13.9], [CX + 10.8, CZ + 13.9], 3.9, 5);   /* paper lanterns strung between the two lamps, like Game 2's streets */
   const sl = new THREE.PointLight('#FFD08A', 0, 14); sl.position.set(CX + 8.4, 3.4, CZ + 11.8); scene.add(sl); scene.userData.plazaLamp = sl;
 }
 
 // ================= set 3: HQ front door at night =================
-const HX = -70, HZ = 0;
+const HX = CX, HZ = CZ - 17.4;   /* 28 Nov: the HQ front door is in the city now, at the foot of the Anti-Fraud Org tower (Game 3's HQ, north of the plaza) */
 const door = new THREE.Group();
 {
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), T('#5E6B78')); g.rotation.x = -Math.PI / 2; g.position.set(HX, 0.01, HZ + 10); g.receiveShadow = true; scene.add(g);
   const walk2 = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 18), T('#8E8A98')); walk2.rotation.x = -Math.PI / 2; walk2.position.set(HX, 0.02, HZ + 9); scene.add(walk2);
   box(14, 7, 0.4, HX, 3.5, HZ - 0.2, '#F3E2C8'); box(14, 0.3, 0.6, HX, 7.1, HZ - 0.1, '#7FCFC4');
   for (let i = -2; i <= 2; i++) if (i) box(1.6, 1.4, 0.06, HX + i * 2.6, 4.6, HZ + 0.02, '#3C4A66');
@@ -286,10 +289,12 @@ idle.push(idleCapy(yuzu), idleCapy(manao), idleCapy(kapi), (dt, t) => { if (fish
 // ---------- memory look: faded warm colours, letterbox bars, a title card ----------
 const memory = on => { if (OFFICE.EOTM.kapi) OFFICE.EOTM.kapi.visible = !on; if (leoPlain) leoPlain.visible = on; $('#memory').classList.toggle('hidden', !on); document.body.classList.toggle('memory-on', on); };
 const card = async (txt, ms = 1900) => { const c = $('#memory .card'); c.textContent = txt; c.classList.add('on'); await wait(ms); c.classList.remove('on'); await wait(400); };
-const night = (on, rain = on) => {
+const night = (on, rain = on, city = false) => {
   const bg = new THREE.Color(on ? '#1E2236' : '#BFE3EC'); scene.background.copy(bg); scene.fog.color.copy(bg); scene.fog.near = on ? 10 : 30; scene.fog.far = on ? 40 : 80;
   hemi.color.set(on ? '#8EA0D0' : '#FFF4E0'); hemi.groundColor.set(on ? '#2A2438' : '#8A7A6A'); hemi.intensity = on ? 0.9 : 1.7; sun.intensity = on ? 0.25 : 1.3; sun.color.set(on ? '#9FB4FF' : '#FFE2B8');
-  RAIN.visible = rain;
+  RAIN.visible = rain;  /* 28 Nov: in the city, use Game 3's purple evening look so it is the same city, lit, not an empty grey street */
+  if (on && city) { const c = new THREE.Color('#3A3458'); scene.background.copy(c); scene.fog.color.copy(c); scene.fog.near = 26; scene.fog.far = 62;
+    hemi.color.set('#C8C0F0'); hemi.groundColor.set('#4A3F5E'); hemi.intensity = 1.35; sun.color.set('#FFD3A0'); sun.intensity = 0.7; }
 };
 const diary = new THREE.Group(); { box(0.34, 0.06, 0.46, 0, 0, 0, '#8A5A36', diary); box(0.3, 0.065, 0.42, 0.02, 0, 0, '#FFF3E0', diary); const lk = ball(0.04, -0.17, 0, 0, '#FFE08A', diary); lk.scale.set(0.5, 1, 1); const cv = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#8A5A36'; c.fillRect(0, 0, w, h); c.fillStyle = '#FFE9C9'; c.beginPath(); c.ellipse(64, 70, 18, 22, 0, 0, 7); c.fill(); c.fillRect(48, 20, 8, 36); c.fillRect(72, 20, 8, 36); }); const ct = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshBasicMaterial({ map: cv })); ct.rotation.x = -Math.PI / 2; ct.position.y = 0.032; diary.add(ct); } diary.visible = false; scene.add(diary);
 const placeOnly = (...vis) => { [kapi, diary, evil, bun, boss, fish, yuzu, manao, phone, carrot, virus, zapper, bindle, ...(typeof moji !== 'undefined' ? [moji] : [])].forEach(o => o.visible = vis.includes(o)); };
@@ -445,9 +450,10 @@ async function flashback() {
   placeOnly(bun, bindle); boss.userData.busy = false; lampN.intensity = 0;
   bun.position.set(HX - 0.1, 0.4, HZ + 0.4); bun.rotation.y = 0; earsDown(bun, 1);
   bun.add(bindle); bindle.position.set(0.3, 1.05, 0.1); bindle.scale.setScalar(2.2); bindle.rotation.set(0, Math.PI / 2, 0);
+  night(true, true, true);
   door.rotation.y = -1.4;
   scene.userData.doorLamp.intensity = 6; scene.userData.streetLamp.intensity = 10;
-  shot([HX + 2.6, 1.6, HZ + 7.5], [HX, 1.2, HZ + 1.2]);
+  shot([HX + 5.2, 2.3, HZ + 10.5], [HX - 0.4, 1.7, HZ + 0.8]);
   await ui.wipeOut();
   await hop(bun, [HX - 0.1, HZ + 1.6], 900, 3, 0.12);
   bun.position.y = 0;
@@ -461,7 +467,7 @@ async function flashback() {
   scene.userData.doorLamp.intensity = 0;
   await ui.say([{ who: 'tell', text: 'คืนนั้นเธอเดินออกจาก HQ ไป ไม่พูดอะไรกับใครสักคำ' }]);
   await tween(450, k => bun.rotation.y = Math.PI - k * Math.PI);
-  await pan([HX + 2.6, 1.6, HZ + 7.5], [HX, 1.2, HZ + 1.2], [HX + 1.4, 2.4, HZ + 3.2], [HX + 0.4, 0.6, HZ + 9], 600);
+  await pan([HX + 5.2, 2.3, HZ + 10.5], [HX - 0.4, 1.7, HZ + 0.8], [HX + 1.4, 2.4, HZ + 3.2], [HX + 0.4, 0.6, HZ + 9], 600);
   await hop(bun, [HX + 0.4, HZ + 12], 4200, 12, 0.08);
   await card('...และนั่นคือวันสุดท้าย ที่ผมได้เห็นเธอ', 2600);
   await ui.wipeIn(); memory(false);
@@ -745,74 +751,16 @@ async function theCall() {
 // ================= 27 Nov redesign: Grandpa Moji at the pier, her code, her Gen AI company, the arrest =================
 /* 28 Nov: Grandpa Moji's pier, laid out like Game 1's lake. Water on the west, houses and trees round the edge,
    an open path from the east for Kapi, and the pier running out into the water. Its own spot, away from the market. */
-const LX = 140, LZ = 0, LAKE4 = { x: LX - 5, z: LZ, rx: 7.2, rz: 5.8 };
-const PIER4 = { x0: LAKE4.x + 0.8, x1: LAKE4.x + LAKE4.rx + 0.9, z: LZ, w: 1.6 };
+/* 28 Nov: the pier IS Game 1's pier now (the shared village), so the lake and everything round it match Game 1.
+   LX, LZ: a spot on the east shore where the pier starts, used for Kapi's walk in and the wide shot. */
+const LAKE4 = VIL.LAKE, PIER4 = VIL.PIER, LX = PIER4.x1 - 3.5, LZ = PIER4.z;   /* LX + 5 is where Game 1's path meets the pier */
 {
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const inL = (x, z, pad = 0) => ((x - LAKE4.x) / (LAKE4.rx + pad)) ** 2 + ((z - LAKE4.z) / (LAKE4.rz + pad)) ** 2 < 1;
-  { const sh = new THREE.Shape(); sh.absarc(LX, -LZ, 40, 0, Math.PI * 2, false);
-    const hole = new THREE.Path(); hole.absellipse(LAKE4.x, -LAKE4.z, LAKE4.rx, LAKE4.rz, 0, Math.PI * 2, true); sh.holes.push(hole);
-    const g = new THREE.Mesh(new THREE.ShapeGeometry(sh, 96), T('#A3CB6A')); g.rotation.x = -Math.PI / 2; g.position.y = 0.01; g.receiveShadow = true; scene.add(g); }
-  for (let i = 0; i < 26; i++) { const r = 0.8 + rnd() * 2, a = rnd() * 6.28, d = 4 + rnd() * 18, x = LX + Math.cos(a) * d, z = LZ + Math.sin(a) * d; if (inL(x, z, r + 0.6)) continue;
-    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), T(rnd() > 0.5 ? '#94BF5C' : '#AED277')); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.015, z); m.receiveShadow = true; scene.add(m); }
-  /* the lake: bed, bank, sand rim, moving water, foam */
-  const bed = new THREE.Mesh(new THREE.CircleGeometry(1, 56), T('#3F8FA7')); bed.scale.set(LAKE4.rx, LAKE4.rz, 1); bed.rotation.x = -Math.PI / 2; bed.position.set(LAKE4.x, -0.8, LAKE4.z); scene.add(bed);
-  const bank = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.8, 56, 1, true), new THREE.MeshToonMaterial({ color: '#B98E5C', gradientMap: gradTex, side: THREE.BackSide })); bank.scale.set(LAKE4.rx, 1, LAKE4.rz); bank.position.set(LAKE4.x, -0.4, LAKE4.z); scene.add(bank);
-  const sand = new THREE.Mesh(new THREE.RingGeometry(1, 1.13, 72), T('#EAD7A8')); sand.scale.set(LAKE4.rx, LAKE4.rz, 1); sand.rotation.x = -Math.PI / 2; sand.position.set(LAKE4.x, 0.02, LAKE4.z); sand.receiveShadow = true; scene.add(sand);
-  const ripT = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#62BCD0'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.38)'; c.lineWidth = 6; c.lineCap = 'round';
-    for (let i = 0; i < 36; i++) { const x = (i * 137) % w, y = (i * 211) % h, l = 30 + (i * 17) % 60; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l / 2, y - 9, x + l, y); c.stroke(); } });
-  ripT.wrapS = ripT.wrapT = THREE.RepeatWrapping; ripT.repeat.set(3, 2.4);
-  const water = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshToonMaterial({ map: ripT, gradientMap: gradTex, transparent: true, opacity: 0.85, depthWrite: false })); water.scale.set(LAKE4.rx, LAKE4.rz, 1); water.rotation.x = -Math.PI / 2; water.position.set(LAKE4.x, -0.12, LAKE4.z); water.renderOrder = 2; scene.add(water);
-  const foam = new THREE.Mesh(new THREE.RingGeometry(0.965, 1.0, 72), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.6, depthWrite: false })); foam.scale.set(LAKE4.rx, LAKE4.rz, 1); foam.rotation.x = -Math.PI / 2; foam.position.set(LAKE4.x, -0.09, LAKE4.z); foam.renderOrder = 3; scene.add(foam);
-  /* lily pads and reeds (the pier side stays open) */
-  const pads = [];
-  [[-4.6, -3.4], [-2.2, 3.8], [-6.0, 1.2], [1.6, -3.9], [-0.6, -4.4], [-5.2, -1.6], [2.4, 3.6]].forEach(([dx, dz], i) => {
-    const pd = new THREE.Mesh(new THREE.CircleGeometry(0.42 + (i % 3) * 0.08, 14, 0.4, 5.5), T(i % 2 ? '#6FAE4B' : '#8DBF5A')); pd.rotation.x = -Math.PI / 2; pd.position.set(LAKE4.x + dx, -0.07, LAKE4.z + dz); pd.rotation.z = i; scene.add(pd); pads.push(pd);
-    if (i % 3 === 0) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.22, 6), T('#F2A7BE')); f.position.set(LAKE4.x + dx + 0.1, 0.02, LAKE4.z + dz); scene.add(f); } });
-  for (let i = 0; i < 20; i++) { const a = 0.5 + i * 0.27; if (Math.cos(a) > 0.82) continue; const x = LAKE4.x + Math.cos(a) * LAKE4.rx * 0.97, z = LAKE4.z + Math.sin(a) * LAKE4.rz * 0.97;
-    for (let k = 0; k < 3; k++) { const hh = 0.7 + rnd() * 0.6; const r = cyl(0.025, 0.035, hh, x + (rnd() - 0.5) * 0.4, hh / 2 - 0.1, z + (rnd() - 0.5) * 0.4, '#5E8E37'); r.rotation.z = (rnd() - 0.5) * 0.3; if (k === 0) cyl(0.06, 0.06, 0.22, r.position.x, hh - 0.05, r.position.z, '#8C5A33'); } }
-  /* the pier, its posts, and a rowboat tied up beside it */
-  const L = PIER4.x1 - PIER4.x0, cx = (PIER4.x0 + PIER4.x1) / 2;
-  box(L, 0.12, PIER4.w, cx, -0.04, PIER4.z, '#C98A55');
-  for (let x = PIER4.x0 + 0.25; x < PIER4.x1; x += 0.5) { const pl = box(0.04, 0.02, PIER4.w, x, 0.025, PIER4.z, '#9C6638'); pl.castShadow = false; }
-  [PIER4.x0 + 0.1, cx, PIER4.x1 - 0.3].forEach(x => [-1, 1].forEach(sd => cyl(0.08, 0.08, 1.4, x, -0.5, PIER4.z + sd * (PIER4.w / 2 - 0.05), '#8C5A33')));
-  [-1, 1].forEach(sd => cyl(0.06, 0.06, 0.7, PIER4.x0 + 0.1, 0.35, PIER4.z + sd * (PIER4.w / 2 - 0.05), '#8C5A33'));
+  /* Game 4's own props on the pier: a rowboat tied up beside it and Grandpa's fish basket */
   const boat = new THREE.Group(); boat.position.set(PIER4.x0 + 2.4, -0.12, PIER4.z - 1.6); scene.add(boat);
   const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 14, 1, false, 0, Math.PI), T('#D9603B')); hull.rotation.z = Math.PI / 2; hull.rotation.y = Math.PI / 2; hull.scale.set(1, 1, 0.55); hull.position.y = 0.02; boat.add(hull);
   box(0.1, 0.06, 0.9, 0, 0, 0, '#C98A55', boat);
-  signBoard(scene, 'ท่าน้ำบึงคาปี้', PIER4.x1 + 0.6, 1.6, PIER4.z + 1.6, -0.9, 2.0);
-  { const sp = cyl(0.05, 0.05, 1.4, PIER4.x1 + 0.6, 0.7, PIER4.z + 1.62, '#8C5A33'); void sp; }
-  /* ducks paddling on the far side */
-  const ducks = [0, 1, 2].map(i => { const d = makeCritter('duck'); d.scale.setScalar(i ? 0.5 : 0.65); scene.add(d); return { d, a: i * 2.1, f: 0.5 + i * 0.12 }; });
-  idle.push((dt, t) => {
-    ripT.offset.set(t * 0.012, t * 0.006); foam.material.opacity = 0.45 + Math.sin(t * 1.4) * 0.2;
-    pads.forEach((pd, i) => { pd.position.y = -0.07 + Math.sin(t * 1.3 + i) * 0.015; });
-    boat.position.y = -0.12 + Math.sin(t * 1.2) * 0.03; boat.rotation.z = Math.sin(t * 0.9) * 0.04;
-    ducks.forEach((o, i) => { o.a += dt * 0.12; const x = LAKE4.x - 2.6 + Math.cos(o.a) * 3.6 * o.f, z = LAKE4.z + Math.sin(o.a) * LAKE4.rz * 0.75 * o.f; o.d.position.set(x, -0.32 + Math.sin(t * 2 + i) * 0.03, z); o.d.rotation.y = Math.atan2(-Math.sin(o.a), Math.cos(o.a)) + Math.PI; });
-  });
-  /* two Thai stilt houses behind the lake, facing the water */
-  const thaiHouse = (x, z, ry, wall, roof, y0, sc) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(sc); scene.add(g);
-    [-1.3, 0, 1.3].forEach(px => [-1.1, 1.1].forEach(pz => cyl(0.09, 0.1, y0 + 1, px, (y0 - 1) / 2, pz, '#8C5A33', g)));
-    box(3.4, 0.16, 3.0, 0, y0, 0, '#C98A55', g); box(3.0, 1.7, 2.4, 0, y0 + 0.93, -0.1, wall, g);
-    [-0.8, 0.8].forEach(px => box(0.6, 0.6, 0.05, px, y0 + 1.1, 1.12, '#5E4030', g)); box(0.7, 1.2, 0.05, 0, y0 + 0.66, 1.12, '#8C5A33', g);
-    box(3.4, 0.08, 0.5, 0, y0 + 0.04, 1.4, '#C98A55', g);
-    const side = 1.55, h = 1.6;
-    [-1, 1].forEach(sd => { const r = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.1, Math.hypot(side, h) + 0.2), T(roof)); r.position.set(0, y0 + 1.78 + h / 2, -0.1 + sd * side / 2); r.rotation.x = sd * Math.atan2(h, side); r.castShadow = true; g.add(r); });
-    const tri = new THREE.Shape(); tri.moveTo(-side, 0); tri.lineTo(side, 0); tri.lineTo(0, h); tri.lineTo(-side, 0);
-    [-1, 1].forEach(sd => { const m = new THREE.Mesh(new THREE.ShapeGeometry(tri), T('#FBF3E4')); m.position.set(sd * 1.5, y0 + 1.78, -0.1); m.rotation.y = sd * Math.PI / 2; g.add(m); });
-    [-1, 1].forEach(sd => { const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.6, 6), T('#F4A72C')); f.position.set(sd * 1.95, y0 + 1.78 + h + 0.15, -0.1); f.rotation.z = -sd * 0.6; g.add(f); });
-    for (let k = 0; k < 5; k++) box(0.9, 0.06, 0.28, 1.0, y0 - 0.2 - k * (y0 / 5), 1.9 + k * 0.26, '#C98A55', g);
-  };
-  thaiHouse(LAKE4.x - 1.5, LZ - 10.2, 0.15, '#E8CFA0', '#D9603B', 1.1, 1.3);
-  thaiHouse(LAKE4.x - 10.4, LZ + 1.0, Math.PI / 2 + 0.1, '#F7E3C9', '#3F7A4F', 1.1, 1.2);
-  /* trees round the edge, props by the shore, a path in from the east */
-  [[LX - 15, LZ - 9, 1.6], [LX - 8, LZ - 13, 1.4], [LX + 3, LZ - 12, 1.5], [LX - 16, LZ + 8, 1.5], [LX - 6, LZ + 11, 1.6], [LX + 10, LZ - 7, 1.4], [LX + 12, LZ + 9, 1.5]].forEach(([x, z, sc], i) => place(scene, F(i % 2 ? 'tree-high-round' : 'tree'), { x, z, s: sc }));
-  [[LX + 5.5, LZ - 6.5], [LX - 13.5, LZ - 5.5], [LX + 6, LZ + 6.5]].forEach(([x, z]) => place(scene, F('hedge'), { x, z, s: 1.3 }));
-  path(scene, [[LX + 14, LZ + 5], [LX + 9, LZ + 2.6], [LX + 5, LZ + 0.6], [PIER4.x1 + 0.2, PIER4.z]], 1.8);
-  [[PIER4.x1 + 0.8, PIER4.z - 1.4], [LX + 8.5, LZ + 0.6]].forEach(([x, z]) => place(scene, F('lantern'), { x, z, s: 1.3 }));
-  [[PIER4.x1 + 1.5, PIER4.z - 2.2, 0.3], [PIER4.x1 + 2.1, PIER4.z - 2.0, -0.2]].forEach(([x, z, r], i) => { const c = box(0.6, 0.45, 0.6, x, 0.23, z, i ? '#B98A55' : '#C98A55'); c.rotation.y = r; });
   { const bk = cyl(0.28, 0.22, 0.3, PIER4.x0 + 1.1, 0.17, PIER4.z + 0.5, '#C9A16C'); void bk; }   // Grandpa's fish basket
+  idle.push((dt, t) => { boat.position.y = -0.12 + Math.sin(t * 1.2) * 0.03; boat.rotation.z = Math.sin(t * 0.9) * 0.04; });
 }
 const moji = makeCapy({ polo: PAL.pine, trim: '#2B5636', collar: PAL.cream, scarf: '#C98A55', scarfDark: '#9C6638', scarfLight: '#E0AC7A', hideBag: true, hideCrest: true, fur: '#A5703F' });
 { const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), T('#FFF8EC')); m.scale.y = 0.7; hat(moji, m, 0.08);
@@ -831,7 +779,7 @@ async function toThePier() {
   const ML = moji.userData.limbs || {};
   moji.position.set(PIER4.x0 + 0.55, 0.42, PIER4.z + 0.1); moji.rotation.y = -Math.PI / 2 + 0.35;
   if (ML.legR) ML.legR.rotation.x = -1.35; if (ML.legL) ML.legL.rotation.x = -1.35; if (ML.armR) ML.armR.rotation.x = -1.1; if (ML.armL) ML.armL.rotation.x = -0.9;
-  kapi.position.set(LX + 13.5, 0, LZ + 4.8);
+  kapi.position.set(LX + 8, 0, LZ + 7);   /* on Game 1's path from the square, south-east of the lake */
   shot([LX + 11, 7, LZ + 12], [LX - 3, 0, LZ - 0.5]);   /* wide shot: the whole lake, like Game 1 */
   await ui.wipeOut();
   await ui.say([{ text: 'ท่าน้ำริมบึง ตอนเช้ามืด หมอกยังลอยอยู่บนน้ำ' }]);
@@ -958,7 +906,7 @@ async function talkToBoss() {
   await ui.wipeIn();
 }
 async function toTheKiosk() {
-  night(true, false); marketLamp.intensity = 0; villageLamp.intensity = 0; scene.userData.plazaLamp.intensity = 12; scene.userData.kioskLight.intensity = 5; hemi.intensity = 1.0;
+  night(true, false, true); marketLamp.intensity = 0; villageLamp.intensity = 0; scene.userData.plazaLamp.intensity = 12; scene.userData.kioskLight.intensity = 5; hemi.intensity = 1.0;
   placeOnly(kapi, boss, evil); kapi.userData.busy = true; boss.userData.busy = true;
   const k = scene.userData.kiosk, ry = k.rotation.y;
   // Bunnelius is inside at her screens, back to the window

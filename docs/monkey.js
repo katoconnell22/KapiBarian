@@ -118,7 +118,7 @@ function makeMonkeyAgent() {
       const sh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), new THREE.MeshToonMaterial({ color: parts.furColor || '#7A6448', gradientMap: gradTex }));
       sh.scale.set(0.9, 1.1, 0.9); el.add(sh);
     }
-    else { const hp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.08, 0.16, 10), new THREE.MeshToonMaterial({ color: parts.furColor || '#7A6448', gradientMap: gradTex })); hp.position.y = 0.02; el.add(hp); }   // fills the hip cut
+    /* 28 Nov: no hip filler (it showed as a flat block on his bottom; the shorts already hide the cut) */
     limbs[k] = g;
   }
   const head = new THREE.Group(); body.add(head);   // the head is part of the body mesh; kept so old code that sways it still works

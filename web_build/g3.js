@@ -859,7 +859,7 @@ const cpStage = (() => {
   const door = box(0.06, 2.1, 1.3, BX + 0.95, 1.05, BZ, '#7FCFC4', g); door.material = glassM.clone(); door.material.opacity = 0.35; kiosk.push(sgm, door);
   const cam = new THREE.Group(); cam.position.set(BX - 0.7, 2.5, BZ + 0.7); g.add(cam);
   cyl(0.03, 0.03, 0.3, 0, -0.1, 0, '#4E5868', cam, 6); const cb = box(0.18, 0.14, 0.34, 0, 0.04, 0.12, '#EDEDE6', cam); cam.rotation.set(0.35, -0.5, 0);
-  const red = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), new THREE.MeshBasicMaterial({ color: '#FF3B30' })); red.position.set(0.06, 0.06, 0.3); cam.add(red);
+  const red = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), new THREE.MeshBasicMaterial({ color: '#FF3B30' })); red.position.set(0.06, 0.06, 0.3); cam.add(red); kiosk.push(cam);   /* 28 Nov: hide it from the window view too (it sat next to Mr. Monkey's face) */
   setInterval(() => red.visible = !red.visible, 700);
   // rain
   const N = 1400, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pos[i * 3] = -9 + Math.random() * 18; pos[i * 3 + 1] = Math.random() * 9; pos[i * 3 + 2] = -21 + Math.random() * 16; }
@@ -955,6 +955,8 @@ const booth3 = (() => {
   // rubber stamp on an open ink pad (right of the desk)
   const pad = new THREE.Group(); pad.position.set(1.0, 0.82, 0.4); g.add(pad);
   bx(0.3, 0.035, 0.2, 0, 0.018, 0, '#A4A9B4', pad); bx(0.26, 0.01, 0.16, 0, 0.04, 0, '#C9302C', pad); const lid = bx(0.3, 0.012, 0.2, 0, 0.12, -0.12, '#C8CCD4', pad); lid.rotation.x = -1.1;
+  /* 28 Nov: invisible box over the ink pad AND the whole stamp, so tapping anywhere on the stamp works (not just the yellow label) */
+  const stampHit = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.56, 0.24), new THREE.MeshBasicMaterial({ visible: false })); stampHit.position.set(0, 0.27, 0); pad.add(stampHit);
   const stamp = new THREE.Group(); stamp.position.set(1.0, 0.86, 0.4); g.add(stamp);
   const sBase = bx(0.22, 0.07, 0.13, 0, 0.035, 0, '#3B2A20', stamp); const sRub = bx(0.2, 0.02, 0.11, 0, -0.005, 0, '#E8463A', stamp);
   const sBand = cy(0.05, 0.05, 0.03, 0, 0.085, 0, '#E0B040', stamp); const sH = cy(0.032, 0.04, 0.16, 0, 0.18, 0, '#A87A50', stamp); const sK = new THREE.Mesh(new THREE.SphereGeometry(0.065, 18, 14), M('#B5835A')); sK.position.y = 0.29; sK.castShadow = true; stamp.add(sK);
@@ -993,7 +995,7 @@ const booth3 = (() => {
   });
   halo(cardA, 0.62, 0.44); halo(cardB, 0.62, 0.44); halo(fb, 0.7, 0.56);
   return {
-    g, crt, tv, screen, cardA, cardB, folder: fb, stamp, pad, led, ccCam, view, setGlow, stampReady: false,
+    g, crt, tv, screen, cardA, cardB, folder: fb, stamp, pad, stampHit, led, ccCam, view, setGlow, stampReady: false,
     stampMats, setStampOff(off) { stampMats.forEach((m, i) => m.color.set(off ? ['#6A6470', '#9A96A0', '#8A8690', '#8A8690'][i] : ['#3B2A20', '#E0B040', '#A87A50', '#B5835A'][i])); },
     start() { on = true; g.visible = true; }, stop() { on = false; g.visible = false; },
     // swap what lies on the desk for the next case
@@ -1387,7 +1389,7 @@ async function checkpoint() {
     for (let i = 0; i < 8; i++) { pv.set(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z).project(camera);
       const x = (pv.x + 1) / 2 * innerWidth, y = (1 - pv.y) / 2 * innerHeight; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     if (part === 'L') x1 = (x0 + x1) / 2; if (part === 'R') x0 = (x0 + x1) / 2; return [x0, y0, x1 - x0, y1 - y0]; };
-  const HIT = [['.badge[data-z="A"]', booth3.cardA, 0, 0], ['.badge[data-z="B"]', booth3.cardB, 0, 0], ['.bw-file', booth3.folder, 0, 0], ['.bw-clone', booth3.pad, 0, 16], ['.mon-half[data-p="A"]', booth3.screen, 'L', 0], ['.mon-half[data-p="B"]', booth3.screen, 'R', 0]].map(([sel, o, part, pad]) => [d.querySelector(sel), o, part, pad]);
+  const HIT = [['.badge[data-z="A"]', booth3.cardA, 0, 0], ['.badge[data-z="B"]', booth3.cardB, 0, 0], ['.bw-file', booth3.folder, 0, 0], ['.bw-clone', booth3.stampHit, 0, 6], ['.mon-half[data-p="A"]', booth3.screen, 'L', 0], ['.mon-half[data-p="B"]', booth3.screen, 'R', 0]].map(([sel, o, part, pad]) => [d.querySelector(sel), o, part, pad]);
   let inBooth = false, lastOff = null;
   animated.push(() => {
     if (!inBooth || !d.isConnected) return;
@@ -1510,9 +1512,9 @@ async function checkpoint() {
   const comeBack = async P => {
     boss.visible = false; const zA = -12.9, zB = -14.1, lx = -6.4; cpStage.queue.forEach(o => o.visible = false);
     await ui.wipeIn();
-    const post = new THREE.Group(); const pole = prop(0.12, 3.3, 0.12, '#3B3F4A'); pole.position.y = 1.65; post.add(pole); const hd = prop(0.5, 0.16, 0.3, '#3B3F4A'); hd.position.set(0, 3.25, -0.15); post.add(hd);
+    const post = new THREE.Group(); const pole = prop(0.12, 5.0, 0.12, '#3B3F4A'); pole.position.y = 2.5; post.add(pole); const hd = prop(0.5, 0.16, 0.3, '#3B3F4A'); hd.position.set(0, 4.95, -0.15); post.add(hd);   /* 28 Nov: taller, so the lamp head is above Mr. Monkey (3.2 tall), not beside his face */
     post.position.set(lx, 0, -12.1); scene.add(post);
-    const lamp = new THREE.PointLight('#FFD08A', 0, 7); lamp.position.set(lx, 3.0, -12.7); scene.add(lamp);
+    const lamp = new THREE.PointLight('#FFD08A', 0, 9); lamp.position.set(lx, 4.7, -12.7); scene.add(lamp);
     const fog0 = [scene.fog.near, scene.fog.far]; scene.fog.near = 3; scene.fog.far = 15;
     P.A.position.set(-17, 0, zA); P.B.position.set(-19, 0, zB); P.A.rotation.y = P.B.rotation.y = Math.PI / 2;
     let glow = null;
@@ -1737,7 +1739,7 @@ async function checkpoint() {
     // ---- reset the desk for this case ----
     booth3.setCase(C.kinds.A, C.kinds.B, C.name);
     { const tall = C.look === 'boss'; booth3.ccCam.position.y = tall ? 2.35 : 1.45; booth3.ccCam.lookAt(2.25, tall ? 2.2 : 1.3, -15.2); booth3.ccCam.updateProjectionMatrix();
-      cpStage.g.traverse(o => { if (o.isPointLight && o.position.y > 2 && o.position.y < 2.6) { o.userData.i0 ??= o.intensity; o.intensity = tall ? o.userData.i0 * 0.3 : o.userData.i0; } }); }
+      cpStage.g.traverse(o => { const y0 = o.isPointLight ? (o.userData.y0 ??= o.position.y) : 0; if (o.isPointLight && y0 > 2 && y0 < 2.6) { o.userData.i0 ??= o.intensity; o.position.y = tall ? 3.9 : y0; o.intensity = tall ? o.userData.i0 * 0.7 : o.userData.i0; } }); }   /* 28 Nov: lamp goes above a tall visitor instead of inside his head */
     read = new Set(); mode = 'read'; cur = null; ni = 0; coach.start();
     qa('.done').forEach(e => e.classList.remove('done')); qa('.chk').forEach(e => e.classList.remove('on')); qa('.mon-half').forEach(e => e.classList.remove('stamped'));
     const cb = q('.bw-clone'); cb.classList.remove('off'); cb.querySelector('span').textContent = 'ประทับ "ตัวปลอม"';

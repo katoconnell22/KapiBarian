@@ -535,3 +535,9 @@ Played every scene with bots on phone (750x312) and laptop, Thai and English, al
 * `hero: true` is set on the Game 2 `SUIT` (g2.js) and the report book `SUIT` (reportface.js), so the suit stand, the transform, Kapi in the city and in battle, dialogue faces and report book faces all use it. The report book no longer adds its own cape/star to the suit (the model has them).
 * Game 3's detective coat and fedora are a different look and were left as they were.
 * Tracking already sends `lang` (th or en) in the Sessions tab.
+
+## 28 Nov (evening): Game 4 world + Mr. Monkey fixes
+* New `game/village.js`: the Game 1 village (copied from s2.js: lake, pier, houses, hot spring, market, gate). Game 4 builds it with `buildVillage()`, so the big tree scene, the market and Grandpa Moji's pier are the real Game 1 places. Game 1 still has its own copy in s2.js: change both if you edit the village.
+* Game 4 city scenes: the HQ door is now at the foot of the Anti-Fraud Org tower in the city; BUNNY FIX has real shophouses behind it and lanterns; both use Game 3's evening lighting (`night(on, rain, city)`).
+* Mr. Monkey: removed the hip filler block on his bottom; surprised face only raises his brows (portrait.js); in Game 3 the booth CCTV is hidden from the window view and the booth lamp moves above him, so nothing sits on his face.
+* Game 3 stamp: the whole stamp + ink pad is now the tap area (`stampHit` in g3.js).
