@@ -51,6 +51,9 @@ export function createPhoneBattle(o) {
           <div class="pb-radio2" id="pbRadio"><img src="${o.radio('happy')}" alt=""><div class="rt"><b class="who">${esc(o.radioName || 'วิทยุ')}</b><p></p></div></div></div>
       </div>`;
     document.body.appendChild(root);
+    /* 28 Nov: the command box grows to fit its text (skill names and descriptions were cut off on big screens);
+       --bx follows its real height so the cards above it move up too */
+    { const bx = root.querySelector('.pb-box'); if (window.ResizeObserver) new ResizeObserver(() => { if (root && bx.isConnected) root.style.setProperty('--bx', bx.offsetHeight + 'px'); }).observe(bx); }
     $('#pbMan').onclick = () => { o.ui.sfx.click(); manual(); };
   }
   const say = (html, intent = '') => { $('#pbSay').innerHTML = html; $('#pbAct').innerHTML = intent ? `<b>${intent}</b>` : ''; const r = $('#pbTurn'); r.dataset.t = ''; r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); };

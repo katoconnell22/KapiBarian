@@ -115,17 +115,26 @@ function css() {
 #rbook .rsk .e{grid-row:1/3;font-size:30px}#rbook .rsk b{font:800 clamp(15px,1.8vw,18px) 'Mali'}#rbook .rsk small{grid-column:2;font:600 12px 'Sarabun';color:#8A6A50}#rbook .rsk .rb-stars{grid-row:1/3;grid-column:3}
 #rbook .cert{text-align:center;background:#fff;border:3px double #C9A24A;border-radius:14px;padding:10px;margin-top:4px}
 #rbook .cert small{display:block;font:800 12px 'Mali';color:#8A6A50}#rbook .cert b{display:block;font:900 clamp(18px,2.4vw,24px) 'Mali';color:#B9761A}
+#rbook .cd .ic{display:flex;align-items:center;justify-content:center;width:clamp(34px,4.4vw,46px);height:clamp(34px,4.4vw,46px);border-radius:50%;color:#fff;font:900 clamp(17px,2.2vw,22px) 'Mali'!important}
+#rbook .big .ic{display:flex;flex:none;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;color:#fff;font:900 24px 'Mali'!important}
+#rbook .stp{display:inline-flex;flex:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font:900 13px/1 'Mali';border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+#rbook .stp.ok{background:#4FA65B}#rbook .stp.retry{background:#E99A25}#rbook .stp.miss{background:#D9603B}
+#rbook .cd .mk{top:-9px;right:-7px;transform:rotate(8deg)}#rbook .cd .mk .stp{width:26px;height:26px;font-size:15px}
+#rbook .monkey .mo{font:900 12px 'Mali'!important;color:#fff;background:#4E8FA8;border-radius:10px;padding:4px 8px;align-self:center}
+#rbook .rsk .e{width:12px;height:12px;border-radius:50%;background:#3F7FB8}
+#rbook .face img{object-fit:contain!important;object-position:center!important;background:#fff!important}
 #rbook .stk{position:absolute;right:14px;top:10px;z-index:2;font:900 13px 'Mali';color:#fff;background:#FF3D9A;border-radius:10px;padding:3px 10px;transform:rotate(8deg);box-shadow:2px 2px 0 rgba(0,0,0,.15);animation:rbPop .6s cubic-bezier(.2,1.8,.4,1) both .5s}
 @media (max-height:430px){#rbook .doodle{display:none}#rbook .rb{padding-right:46px}#rbook .pg{padding:8px 12px}#rbook .tabs button{width:38px;height:44px;font-size:14px}#rbook .tabs button i{font-size:14px}#rbook .tabs button.on{width:44px}#rbook .grid{gap:7px}#rbook .cd{min-height:70px;padding:6px 4px}#rbook .counts{margin:6px 0 2px}#rbook .dt{gap:6px}#rbook .sec{padding:6px 10px}#rbook .sec p,#rbook .sec li{font-size:13px}#rbook .btns{padding-top:6px}#rbook .btns button{padding:5px 12px;font-size:14px}#rbook .monkey .mo{font-size:30px}}
 @media (max-width:640px) and (orientation:portrait){#rbook .rb{grid-template-columns:1fr;grid-template-rows:auto 1fr}}`;
   document.head.appendChild(s);
 }
-const STAMP = { ok: '✅', retry: '🔁', miss: '❌' };
+const STAMP = { ok: '<b class="stp ok">✓</b>', retry: '<b class="stp retry">↺</b>', miss: '<b class="stp miss">✗</b>' };
+/* 28 Nov: Kat's drawings in the polaroid: plain Kapi for Game 1, the super suit after that */
+const PIC = tab => tab === 'g1' ? 'assets/report_kapi.webp' : 'assets/report_kapi_suit.webp';
 const VERDICT = s => s >= 3 ? ['เยี่ยมมาก!', '#3E8A48'] : s === 2 ? ['ดีมาก!', '#E0952A'] : ['สู้ ๆ นะ!', '#D9603B'];
-const SKILL_EMOJI = { loc: '🔎', und: '💡', eva: '🕵️' };
+const SKILL_EMOJI = { loc: '', und: '', eva: '' };
 const NEXT_TIP = { g1: SKILLS[0].next, g2: SKILLS[1].next, g3: SKILLS[2].next, g4: 'อย่าเชื่อแค่ที่ AI สรุปให้ อ่านต้นฉบับเต็ม ๆ แล้วหาบรรทัดที่ AI ตัดออก' };
-const DOODLES = ['⭐', '✏️', '🌼', '💫', '📎'];
-const doodles = seed => DOODLES.slice(0, 3).map((e, i) => `<span class="doodle" style="${['right:14px;bottom:10px', 'left:12px;bottom:10px', 'right:40%;bottom:6px'][i]};transform:rotate(${(seed * 37 + i * 50) % 40 - 20}deg)">${DOODLES[(seed + i) % DOODLES.length]}</span>`).join('');
+const doodles = () => '';   /* no emoji doodles */
 
 /* tab: 'g1'..'g4' or 'all'. opts.buttons: [{ t, c }] shown on the right page; resolves with the button index (or -1 when closed).
    opts.fresh: the tab was just unlocked (shows a "new tab!" sticker). */
@@ -142,42 +151,42 @@ export function openReportBook(ui, tab = null, { buttons = null, fresh = false }
     const draw = () => {
       const G = GAMES.find(g => g.id === tab), E = R[tab];
       const tabsHTML = [...GAMES.map(g => ({ k: g.id, n: g.n, c: g.color, ic: g.ic, on: done(g.id) })), { k: 'all', n: 5, c: '#3B2A20', ic: '🏅', on: allDone }]
-        .map(t => `<button data-t="${t.k}" style="--c:${t.c}" class="${t.k === tab ? 'on' : ''} ${t.on ? '' : 'lock'}" ${t.on ? '' : 'aria-disabled="true"'}><i>${t.on ? t.ic : '🔒'}</i>${t.n}${fresh && t.k === tab ? '<span class="nw">แท็บใหม่!</span>' : ''}</button>`).join('');
+        .map(t => `<button data-t="${t.k}" style="--c:${t.c}" class="${t.k === tab ? 'on' : ''} ${t.on ? '' : 'lock'}" ${t.on ? '' : 'aria-disabled="true"'}>${t.on ? t.n : '?'}${fresh && t.k === tab ? '<span class="nw">แท็บใหม่!</span>' : ''}</button>`).join('');
       let L = '', Rt = '';
       if (tab === 'all') {
         const A = SKILLS.map(S => { const st = S.games.map(g => R[g]?.stars || 1); return { ...S, s: Math.round(st.reduce((a, b) => a + b, 0) / st.length) }; });
         const best = [...A].sort((a, b) => b.s - a.s)[0], low = [...A].sort((a, b) => a.s - b.s)[0];
         const time = GAMES.reduce((a, g) => a + (R[g.id]?.time_s || 0), 0), total = GAMES.reduce((a, g) => a + (R[g.id]?.items || []).length, 0), first = GAMES.reduce((a, g) => a + (R[g.id]?.items || []).filter(x => x.m === 'ok').length, 0);
         const face = R.g4?.faceAll || R.g4?.face || '', name = (() => { try { return localStorage.getItem('kapi_name') || 'คาปี้'; } catch (e) { return 'คาปี้'; } })();
-        L = `<div class="hd" style="--c:#3B2A20"><div class="face"><i class="tp"></i>${face ? `<img src="${face}" alt="">` : '<span class="em">🏅</span>'}</div>
-          <div><h2>สรุปทั้ง 4 เกม</h2>${LANG === 'en' ? '' : '<span class="en">All 4 games</span>'}<span class="skill" style="--c:#3B2A20">🏅 นักอ่านรู้ทัน</span></div></div>
-          <div class="counts"><div>⏱️<b>${fmtTime(time)}</b>เวลา</div><div>📝<b>${total}</b>ข้อทั้งหมด</div><div>✅<b>${first}</b>ถูกตั้งแต่แรก</div><div>📖<b>${wordsCount()}</b>คำศัพท์</div></div>
-          ${A.map(S => `<div class="rsk"><span class="e">${SKILL_EMOJI[S.k]}</span><b>${esc(S.th)}</b><small>${LANG === 'en' ? '' : esc(S.en) + ' · '}${S.games.map(g => 'เกม ' + g.slice(1)).join(' + ')}</small>${stars(S.s)}</div>`).join('')}${doodles(5)}`;
-        Rt = `<div class="dt"><div class="cert"><small>ใบประกาศนักอ่านรู้ทัน</small><b>🏆 ${esc(name)} 🏆</b><small>อ่านจบทั้ง 4 ภารกิจของ Anti-Fraud Org</small></div>
-          <div class="sec good"><i class="tape"></i><h4><i>🌟</i>เก่งที่สุดเรื่อง</h4><p><b>${SKILL_EMOJI[best.k]} ${esc(best.th)}</b>: ${esc(best.best)}</p></div>
-          <div class="sec next"><h4><i>🎯</i>ฝึกต่ออีกนิด</h4><p><b>${SKILL_EMOJI[low.k]} ${esc(low.th)}</b>: ${esc(low.next)}</p></div>
-          <div class="monkey"><span class="mo">🐵</span><p>อ่านให้ครบ ถามก่อนเชื่อ แล้วเราจะไม่โดนหลอกง่าย ๆ</p></div></div>`;
+        L = `<div class="hd" style="--c:#3B2A20"><div class="face"><i class="tp"></i><img src="${PIC('all')}" alt=""></div>
+          <div><h2>สรุปทั้ง 4 เกม</h2>${LANG === 'en' ? '' : '<span class="en">All 4 games</span>'}<span class="skill" style="--c:#3B2A20">นักอ่านรู้ทัน</span></div></div>
+          <div class="counts"><div><b>${fmtTime(time)}</b>เวลา</div><div><b>${total}</b>ข้อทั้งหมด</div><div><b>${first}</b>ถูกตั้งแต่แรก</div><div><b>${wordsCount()}</b>คำศัพท์</div></div>
+          ${A.map(S => `<div class="rsk"><span class="e"></span><b>${esc(S.th)}</b><small>${LANG === 'en' ? '' : esc(S.en) + ' · '}${S.games.map(g => 'เกม ' + g.slice(1)).join(' + ')}</small>${stars(S.s)}</div>`).join('')}${doodles(5)}`;
+        Rt = `<div class="dt"><div class="cert"><small>ใบประกาศนักอ่านรู้ทัน</small><b>${esc(name)}</b><small>อ่านจบทั้ง 4 ภารกิจของ Anti-Fraud Org</small></div>
+          <div class="sec good"><i class="tape"></i><h4>เก่งที่สุดเรื่อง</h4><p><b>${esc(best.th)}</b>: ${esc(best.best)}</p></div>
+          <div class="sec next"><h4>ฝึกต่ออีกนิด</h4><p><b>${esc(low.th)}</b>: ${esc(low.next)}</p></div>
+          <div class="monkey"><span class="mo">Mr. Monkey</span><p>อ่านให้ครบ ถามก่อนเชื่อ แล้วเราจะไม่โดนหลอกง่าย ๆ</p></div></div>`;
       } else if (!E) {
-        L = `<div class="lockpg"><div class="q">?</div><p>${G.ic} ${esc(G.th)}</p></div>`;
-        Rt = `<div class="lockpg"><p>🔒 ${tab === 'g1' ? 'เล่นเกม 1 ให้จบเพื่อเปิดหน้าแรก' : `เล่น${esc(G.th.split(' · ')[0])}ให้จบเพื่อเปิดหน้านี้`}</p></div>`;
+        L = `<div class="lockpg"><div class="q">?</div><p>${esc(G.th)}</p></div>`;
+        Rt = `<div class="lockpg"><p>${tab === 'g1' ? 'เล่นเกม 1 ให้จบเพื่อเปิดหน้าแรก' : `เล่น${esc(G.th.split(' · ')[0])}ให้จบเพื่อเปิดหน้านี้`}</p></div>`;
       } else {
         const it = E.items || [], cur = sel >= 0 ? it[sel] : null, n = k => it.filter(x => x.m === k).length, [vw, vc] = VERDICT(E.stars);
-        L = `<div class="hd" style="--c:${G.color}"><div class="face"><i class="tp"></i>${E.face ? `<img src="${E.face}" alt="">` : `<span class="em">${G.ic}</span>`}</div>
-          <div><h2>${G.ic} ${esc(LANG === 'en' ? G.en : G.th)}</h2>${LANG === 'en' ? '' : `<span class="en">${esc(G.en)}</span>`}<span class="skill" style="--c:${G.color}">${esc(G.skill)}</span><div style="margin-top:4px">${stars(E.stars)}<span class="verdict" style="--vc:${vc}">${vw}</span></div></div></div>
-          <div class="counts"><div>✅<b>${n('ok')}</b>ถูกตั้งแต่แรก</div><div>🔁<b>${n('retry')}</b>ได้คำใบ้</div><div>❌<b>${n('miss')}</b>ยังพลาด</div><div>⏱️<b>${fmtTime(E.time_s)}</b>เวลา</div></div>
-          <p class="hint"><i>👇</i>แตะการ์ดเพื่อดูแต่ละข้อ</p>
-          <div class="grid" style="--c:${G.color}">${it.map((x, i) => `<button class="cd ${x.m} ${i === sel ? 'on' : ''}" data-i="${i}"><span class="mk">${STAMP[x.m]}</span><span class="ic">${x.ic || G.ic}</span><span>${esc(x.t)}</span></button>`).join('')}</div>${doodles(G.n)}`;
-        if (cur) Rt = `<div class="dt"><button class="ghost back">← กลับไปหน้าสรุป</button><div class="big"><span class="ic">${cur.ic || G.ic}</span><b>${esc(cur.q || cur.t)}</b></div>
-          <div class="sec ${cur.m === 'ok' ? 'good' : 'next'}"><h4><i>${STAMP[cur.m]}</i>เราทำได้แบบนี้</h4><p>${esc(cur.how || MARK[cur.m][1])}</p></div>
-          ${cur.right ? `<div class="sec try"><h4><i>🔑</i>คำตอบที่ถูก</h4><p>${esc(cur.right)}</p></div>` : ''}
-          ${cur.tip ? `<div class="monkey"><span class="mo">🐵</span><p>${esc(cur.tip)}</p></div>` : ''}</div>`;
+        L = `<div class="hd" style="--c:${G.color}"><div class="face"><i class="tp"></i><img src="${PIC(tab)}" alt=""></div>
+          <div><h2>${esc(LANG === 'en' ? G.en : G.th)}</h2>${LANG === 'en' ? '' : `<span class="en">${esc(G.en)}</span>`}<span class="skill" style="--c:${G.color}">${esc(G.skill)}</span><div style="margin-top:4px">${stars(E.stars)}<span class="verdict" style="--vc:${vc}">${vw}</span></div></div></div>
+          <div class="counts"><div><b>${n('ok')}</b>ถูกตั้งแต่แรก</div><div><b>${n('retry')}</b>ได้คำใบ้</div><div><b>${n('miss')}</b>ยังพลาด</div><div><b>${fmtTime(E.time_s)}</b>เวลา</div></div>
+          <p class="hint">แตะการ์ดเพื่อดูแต่ละข้อ</p>
+          <div class="grid" style="--c:${G.color}">${it.map((x, i) => `<button class="cd ${x.m} ${i === sel ? 'on' : ''}" data-i="${i}"><span class="mk">${STAMP[x.m]}</span><span class="ic" style="background:${G.color}">${i + 1}</span><span>${esc(x.t)}</span></button>`).join('')}</div>${doodles(G.n)}`;
+        if (cur) Rt = `<div class="dt"><button class="ghost back">← กลับไปหน้าสรุป</button><div class="big"><span class="ic" style="background:${G.color}">${sel + 1}</span><b>${esc(cur.q || cur.t)}</b></div>
+          <div class="sec ${cur.m === 'ok' ? 'good' : 'next'}"><h4>เราทำได้แบบนี้</h4><p>${esc(cur.how || MARK[cur.m][1])}</p></div>
+          ${cur.right ? `<div class="sec try"><h4>คำตอบที่ถูก</h4><p>${esc(cur.right)}</p></div>` : ''}
+          ${cur.tip ? `<div class="monkey"><span class="mo">Mr. Monkey</span><p>${esc(cur.tip)}</p></div>` : ''}</div>`;
         else {
           const good = it.filter(x => x.m === 'ok').slice(0, 3), bad = it.filter(x => x.m !== 'ok').slice(0, 3);
           const tip = E.rule || NEXT_TIP[tab];
-          Rt = `<div class="dt"><div class="sec good"><i class="tape"></i><h4><i>🌟</i>เก่งเรื่องนี้</h4>${good.length ? `<ul>${good.map(x => `<li><span>${x.ic || G.ic}</span><span class="lt">${esc(x.t)}</span><em>ถูกตั้งแต่ครั้งแรก</em></li>`).join('')}</ul>` : '<p>ยังไม่มีข้อที่ถูกตั้งแต่ครั้งแรก ไม่เป็นไรเลย รอบหน้าลองใหม่นะ</p>'}</div>
-            <div class="sec next"><h4><i>🎯</i>ฝึกต่ออีกนิด</h4>${bad.length ? `<ul>${bad.map(x => `<li><span>${STAMP[x.m]}</span><span class="lt">${esc(x.t)}</span>${x.tip ? `<em>${esc(x.tip)}</em>` : ''}</li>`).join('')}</ul>` : '<p>ถูกทุกข้อตั้งแต่ครั้งแรก! เกมนี้ไม่มีอะไรต้องฝึกเพิ่ม</p>'}</div>
-            <div class="sec try"><h4><i>💡</i>ลองทำแบบนี้</h4><p>${esc(tip)}</p></div>
-            <div class="monkey"><span class="mo">🐵</span><p>${E.stars >= 3 ? 'เก่งมาก! อ่านแบบนี้ต่อไปนะ' : E.stars === 2 ? 'ดีมากแล้ว อีกนิดเดียวก็ได้ 3 ดาว' : 'ไม่เป็นไร ทุกครั้งที่พลาดคือการได้ฝึก ลองอีกรอบนะ'}</p></div></div>`;
+          Rt = `<div class="dt"><div class="sec good"><i class="tape"></i><h4>เก่งเรื่องนี้</h4>${good.length ? `<ul>${good.map(x => `<li><b class="stp ok">✓</b><span class="lt">${esc(x.t)}</span><em>ถูกตั้งแต่ครั้งแรก</em></li>`).join('')}</ul>` : '<p>ยังไม่มีข้อที่ถูกตั้งแต่ครั้งแรก ไม่เป็นไรเลย รอบหน้าลองใหม่นะ</p>'}</div>
+            <div class="sec next"><h4>ฝึกต่ออีกนิด</h4>${bad.length ? `<ul>${bad.map(x => `<li>${STAMP[x.m]}<span class="lt">${esc(x.t)}</span>${x.tip ? `<em>${esc(x.tip)}</em>` : ''}</li>`).join('')}</ul>` : '<p>ถูกทุกข้อตั้งแต่ครั้งแรก! เกมนี้ไม่มีอะไรต้องฝึกเพิ่ม</p>'}</div>
+            <div class="sec try"><h4>ลองทำแบบนี้</h4><p>${esc(tip)}</p></div>
+            <div class="monkey"><span class="mo">Mr. Monkey</span><p>${E.stars >= 3 ? 'เก่งมาก! อ่านแบบนี้ต่อไปนะ' : E.stars === 2 ? 'ดีมากแล้ว อีกนิดเดียวก็ได้ 3 ดาว' : 'ไม่เป็นไร ทุกครั้งที่พลาดคือการได้ฝึก ลองอีกรอบนะ'}</p></div></div>`;
         }
       }
       d.innerHTML = `<div class="rb"><div class="pg l">${L}</div><div class="pg r">${Rt}
