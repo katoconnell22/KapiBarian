@@ -29,7 +29,7 @@ const Q = new URLSearchParams(location.search);
 const ORDER = ['TH', 'LR', 'EL'];
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', done: {}, stars: {}, cards: [], results: [], heroes: [], lastStars: null, boss: {}, suit: false, pieces: [] };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st);
+const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 'g2', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });
@@ -482,7 +482,7 @@ const clock = new THREE.Clock(); const cheer = { on: false };
   let moving = move(dt, t);
   if (pWalk) { const p = player.position, dx = pWalk.x - p.x, dz = pWalk.z - p.z, d = Math.hypot(dx, dz); if (d < 0.08) { const r = pWalk.r; pWalk = null; r(); } else { const s2 = Math.min(d, pWalk.speed * dt); p.x += dx / d * s2; p.z += dz / d * s2; player.rotation.y = Math.atan2(dx, dz); moving = true; } }
   if (window.__diveFx?.on) window.__diveFx.tick(dt, t);
-  animateCapy(body, dt, moving, t);
+  animateCapy(body, dt, moving, t); ui.sfx.walking(dt, moving);   /* 28 Nov footsteps */
   cape.rotation.x = 0.2 + (st.flyY != null ? 1.1 : hover > 0.3 ? 0.25 : 0) + Math.sin(t * (st.flyY != null ? 22 : 9)) * (st.flyY != null ? 0.15 : 0.06);
   animateMonkey(boss, dt, t, st.flex ? 1 : 0.2);
   { const d = Math.atan2(player.position.x - boss.position.x, player.position.z - boss.position.z); let dd = d - boss.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); boss.rotation.y += dd * Math.min(1, dt * 3); }

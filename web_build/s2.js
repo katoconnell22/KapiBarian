@@ -23,7 +23,7 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', round: 1, read: new Set(), readEver: { 1: new Set(), 2: new Set() }, qi: 0, yuzu: 0, attempts: 0, hint: 0, tapped: new Set(), picks: new Set(), chunk: false, chunkUsed: false, cards: [], wrongs: [], qStart: 0, results: [] };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st);
+const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 'g1', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });
@@ -695,7 +695,7 @@ const clock = new THREE.Clock(); const cheer = { on: false };
 (function loop() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   const moving = move(dt);
-  animateCapy(player, dt, moving, t);
+  animateCapy(player, dt, moving, t); ui.sfx.walking(dt, moving);   /* 28 Nov footsteps */
   for (const [id, n] of Object.entries(NPC)) {
     const o = n.obj, u = o.userData;
     let mv = false;

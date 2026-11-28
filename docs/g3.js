@@ -29,7 +29,7 @@ const ORDER = CASES.map(c => c.id);
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', done: {}, stars: {}, cards: [], results: [], heroes: [], lastStars: null, boss: {}, suit: false, pieces: [], fps: [] };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st);
+const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 'g3', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });
@@ -444,7 +444,7 @@ const clock = new THREE.Clock(); const cheer = { on: false };
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   let moving = move(dt, t);
   if (pWalk) { const p = player.position, dx = pWalk.x - p.x, dz = pWalk.z - p.z, d = Math.hypot(dx, dz); if (d < 0.08) { const r = pWalk.r; pWalk = null; r(); } else { const s2 = Math.min(d, pWalk.speed * dt); p.x += dx / d * s2; p.z += dz / d * s2; player.rotation.y = Math.atan2(dx, dz); moving = true; } }
-  animateCapy(body, dt, moving, t);
+  animateCapy(body, dt, moving, t); ui.sfx.walking(dt, moving);   /* 28 Nov footsteps */
     animateMonkey(boss, dt, t, st.flex ? 1 : 0.2);
   { const d = Math.atan2(player.position.x - boss.position.x, player.position.z - boss.position.z); let dd = d - boss.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); boss.rotation.y += dd * Math.min(1, dt * 3); }
   for (const id of ORDER) {
@@ -1954,8 +1954,9 @@ async function intro() {
   player.position.set(DX, 0, DZ + 0.95); player.rotation.y = Math.PI;
   shot([DX + 1.6, 1.5, DZ + 2.4], [DX, 1.0, DZ], 50); camera.position.set(DX + 1.6, 1.5, DZ + 2.4); lookCur.set(DX, 1.0, DZ); LAP.draw('work');
   await ui.wipeOut();
-  ui.sfx.pop(); await wait(300); ui.sfx.pop();
-  await ui.say([{ text: 'กริ๊ง! โทรศัพท์บนโต๊ะดังขึ้น' }, { who: 'boss', text: `${st.name}... เข้ามาที่ห้องผมเดี๋ยวนี้`, mood: 'worried' }]);
+  ui.sfx.ringing(true); await wait(1400);
+  await ui.say([{ text: 'กริ๊ง! โทรศัพท์บนโต๊ะดังขึ้น' }]); ui.sfx.ringing(false);
+  await ui.say([ { who: 'boss', text: `${st.name}... เข้ามาที่ห้องผมเดี๋ยวนี้`, mood: 'worried' }]);
   await ui.wipeIn();
   boss.position.set(OF.x + OB.x, 0, OF.z + OB.z); boss.rotation.y = 0; player.position.set(OF.x + OB.x + 0.5, 0, OF.z + OB.z + 1.6); player.rotation.y = Math.PI;
   shot([OF.x - 2.2, 3.0, OF.z + 2.6], [OF.x + OB.x, 1.3, OF.z + OB.z], 50); camera.position.set(OF.x - 1.6, 3.4, OF.z + 3.6); lookCur.set(OF.x + OB.x, 1.3, OF.z + OB.z);

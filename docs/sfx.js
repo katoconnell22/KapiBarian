@@ -42,17 +42,19 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 // character voices, one syllable per call (called while dialogue types out)
 const VOICE = {
   // capybara: soft squeaky whistle-chirps and a little purr
-  capy: p => { if (Math.random() < 0.25) syl(110 * p, 0.12, { type: 'triangle', v: 0.05, formant: 400, q: 1, vib: 28 }); else syl(rnd(620, 820) * p, rnd(0.06, 0.1), { type: 'sine', v: 0.07, slide: rnd(1.15, 1.4), formant: 1500, q: 0.8 }); },
+  capy: p => { if (Math.random() < 0.25) syl(110 * p, 0.12, { type: 'triangle', v: 0.100, formant: 400, q: 1, vib: 28 }); else syl(rnd(620, 820) * p, rnd(0.06, 0.1), { type: 'sine', v: 0.140, slide: rnd(1.15, 1.4), formant: 1500, q: 0.8 }); },
   // monkey: "hoo / ha" hoots that bend upward
-  monkey: p => { const hoo = Math.random() < 0.6; syl(rnd(260, 340) * p, rnd(0.1, 0.15), { type: 'sawtooth', v: 0.07, slide: hoo ? 1.5 : 0.8, formant: hoo ? 500 : 1000, q: 4 }); },
+  monkey: p => { const hoo = Math.random() < 0.6; syl(rnd(260, 340) * p, rnd(0.1, 0.15), { type: 'sawtooth', v: 0.140, slide: hoo ? 1.5 : 0.8, formant: hoo ? 500 : 1000, q: 4 }); },
   // robot: quantized square chirps
-  robot: p => { const f = [523, 659, 784, 1047][Math.floor(Math.random() * 4)] * p * 0.7; tone(f, 0.045, 'square', 0.035); tone(f * 1.5, 0.03, 'square', 0.015, 0.04); },
+  robot: p => { const f = [523, 659, 784, 1047][Math.floor(Math.random() * 4)] * p * 0.7; tone(f, 0.045, 'square', 0.07); tone(f * 1.5, 0.03, 'square', 0.03, 0.04); },
   // bunny: tiny high squeaks
-  bunny: p => syl(rnd(1100, 1400) * p * 0.8, 0.05, { type: 'sine', v: 0.06, slide: 0.75, formant: 2200, q: 0.7 }),
-  narr: () => tone(rnd(480, 540), 0.035, 'triangle', 0.035),
+  bunny: p => syl(rnd(1100, 1400) * p * 0.8, 0.05, { type: 'sine', v: 0.120, slide: 0.75, formant: 2200, q: 0.7 }),
+  narr: () => tone(rnd(480, 540), 0.035, 'triangle', 0.07),
 };
 export const sfx = {
   blip: (pitch = 1) => VOICE.capy(pitch),
+  /* 28 Nov: a desk phone ring (two short trills); ringing(true/false) keeps it going */
+  ring: () => { for (let b = 0; b < 2; b++) for (let i = 0; i < 10; i++) { tone(i % 2 ? 480 : 440, 0.045, 'square', 0.14, b * 0.55 + i * 0.04); tone(i % 2 ? 960 : 880, 0.045, 'sine', 0.09, b * 0.55 + i * 0.04); } },
   voice: (kind = 'capy', pitch = 1) => (VOICE[kind] || VOICE.capy)(pitch),
   click: () => { noise(0.04, 0.12, 0, 2400, 0, 6); tone(1200, 0.03, 'sine', 0.04); },
   pop: () => { tone(520, 0.12, 'sine', 0.13, 0, 2.2); tone(1040, 0.06, 'sine', 0.04, 0.05); },
@@ -91,8 +93,8 @@ function ambience() {
    music(null)               fades the track out (the built-in tune comes back)
    sting('critical_attack')  plays a short one-off over everything, and dips the track under it
    A missing file just stays quiet. Volume follows the sound setting. */
-let cur = null, want = null; const VOL = 0.55, base = 'assets/music/';
-const TRACK_VOL = { rain: 0.5, bank: 0.45, inside_the_booth: 0.45, livestream: 0.6 };
+let cur = null, want = null; const VOL = 0.38, base = 'assets/music/';
+const TRACK_VOL = { rain: 0.4, bank: 0.32, inside_the_booth: 0.32, livestream: 0.45 };
 function musicVol() { if (cur) cur.a.volume = settings.sound ? cur.v : 0; }
 function fade(a, to, ms, done) { const from = a.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else done && done(); }; step(); }
 export function music(name, o = {}) {
@@ -115,3 +117,14 @@ export function sting(name, vol = 0.8) {
   const p = a.play(); if (p && p.catch) p.catch(() => { });
 }
 sfx.music = music; sfx.sting = sting;
+let ringT = null;
+export function ringing(on) { clearInterval(ringT); ringT = null; if (cur) fade(cur.a, settings.sound ? (on ? cur.v * 0.2 : cur.v) : 0, 300); if (on) { sfx.ring(); ringT = setInterval(() => sfx.ring(), 2400); } }
+sfx.ringing = ringing;
+/* 28 Nov: while someone is talking (text typing out), the music dips so the voice blips are heard */
+let duckN = 0;
+sfx.duck = on => { if (!cur) return; duckN = on ? 1 : 0; const c = cur; fade(c.a, settings.sound ? c.v * (on ? 0.45 : 1) : 0, on ? 150 : 500); };
+/* 28 Nov: footsteps. walking(dt, moving) each frame from a game loop: a soft step every 0.32 s while moving */
+let stepT = 0, stepK = 0;
+export function walking(dt, moving, speed = 1) { if (!moving || !ctx || !settings.sound) { stepT = 0.12; return; } stepT -= dt * speed; if (stepT > 0) return; stepT = 0.32; stepK ^= 1;
+  noise(0.07, 0.11, 0, stepK ? 700 : 560, 220, 1.2, 'lowpass'); tone(stepK ? 95 : 85, 0.06, 'sine', 0.08); }
+sfx.walking = walking;

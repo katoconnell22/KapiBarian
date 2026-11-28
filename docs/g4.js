@@ -29,7 +29,7 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const st = { lock: true, name: 'คาปี้', results: [] };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st);
+const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 // ---------- logging + the adaptive coach (carries on from Game 3) ----------
 const LOG = { scene: 'g4', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));

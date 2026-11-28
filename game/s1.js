@@ -14,7 +14,7 @@ import { track, trackLive } from './tracker.js';
 const $ = s => document.querySelector(s);
 const st = { lock: true, focus: null, phase: 'loading', name: 'คาปี้', pov: false, flex: false };
 try { const n = localStorage.getItem('kapi_name'); if (n) st.name = n; } catch (e) { }
-const ui = createUI(st);
+const ui = createUI(st); ui.sfx.music('loading');   /* 28 Nov: loading-screen music */
 const LOG = { scene: 's1', started: new Date().toISOString(), t0: performance.now(), events: [] }; devTag(LOG);
 trackLive(() => ({ ...LOG, name: st.name, total_s: Math.round((performance.now() - LOG.t0) / 100) / 10, results: st.results }));
 const log = (ev, data = {}) => LOG.events.push({ ev, t: Math.round(performance.now() - LOG.t0) / 1000, ...data });
@@ -262,7 +262,7 @@ const clock = new THREE.Clock(); let typing = 0;
 (function loop() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   const moving = move(dt);
-  animateCapy(player, dt, moving, t);
+  animateCapy(player, dt, moving, t); ui.sfx.walking(dt, moving);   /* 28 Nov footsteps */
   const air = player.position.y > 0.01; player.userData.body.scale.y *= air ? 1.06 : 1;
   animateMonkey(boss, dt, t, st.flex ? 1 : 0.2);
   if (st.focus === 'boss' || Math.hypot(player.position.x - boss.position.x, player.position.z - boss.position.z) < 6) { const want = Math.atan2(player.position.x - boss.position.x, player.position.z - boss.position.z); let dd = want - boss.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); boss.rotation.y += dd * Math.min(1, dt * 3); }
@@ -453,9 +453,9 @@ async function intro() {
   camera.position.set(AD.x + 1.0, AD.y + 1.05, AD.z + 1.45); lookCur.set(AD.x - 0.15, AD.y + 0.2, AD.z - 0.25); camera.lookAt(lookCur);
   shot(new THREE.Vector3(AD.x + 0.8, AD.y + 0.9, AD.z + 1.25), new THREE.Vector3(AD.x - 0.25, AD.y + 0.18, AD.z - 0.25), 0.5);
   await ui.wipeOut();
-  ringing = true; const rg = setInterval(() => { ui.sfx.voice('robot', 1.4); }, 420);
+  ringing = true; ui.sfx.ringing(true); const rg = null;
   $('#vn').classList.add('clear'); await ui.say([{ text: 'กริ๊งงง! โทรศัพท์บนโต๊ะดังไม่หยุด... เคสใหม่เข้ามาอีกแล้ว' }]); $('#vn').classList.remove('clear');
-  clearInterval(rg); ringing = false;
+  ui.sfx.ringing(false); ringing = false;
   shot(new THREE.Vector3(2.4, 2.4, -0.7), new THREE.Vector3(2.4, 2.2, Z0), 2.4);
   await new Promise(r => setTimeout(r, 900));
   await ui.say([{ text: 'Anti-Fraud Org องค์กรที่ช่วยเสริมความปลอดภัย ป้องกันการโกง และสอนทุกคนให้รู้ทันกลลวง' }]);
