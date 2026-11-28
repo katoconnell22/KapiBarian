@@ -740,7 +740,8 @@ function askHTML(q, underline) {
   return esc(tr(q.ask)).replace(/"([^"]+)"/g, (m, p) => `<span class="qp${st.tapped.has(p) ? ' on' : ''}${underline ? ' ul' : ''}" data-p="${esc(p)}">“${p}”</span>`);
 }
 function hud() {
-  const sc = $('#score'); sc.classList.toggle('hidden', !['explore', 'question', 'board', 'between', 'end'].includes(st.phase)); sc.innerHTML = `<span class="yz"></span>ส้มยูซุ <b>${st.yuzu}</b>` + (['question', 'board'].includes(st.phase) ? `<span class="hrt" title="ก่อนมิจฉาชีพโทรกลับ">${'❤️'.repeat(Math.max(0, st.hearts))}${'🤍'.repeat(4 - Math.max(0, st.hearts))}</span>` : '');
+  const sc = $('#score'); sc.classList.add('hidden');   /* 28 Nov: the yuzu counter is gone (it did not mean anything to players) */
+  if (0) sc.classList.toggle('hidden', !['explore', 'question', 'board', 'between', 'end'].includes(st.phase)); sc.innerHTML = `<span class="yz"></span>ส้มยูซุ <b>${st.yuzu}</b>` + (['question', 'board'].includes(st.phase) ? `<span class="hrt" title="ก่อนมิจฉาชีพโทรกลับ">${'❤️'.repeat(Math.max(0, st.hearts))}${'🤍'.repeat(4 - Math.max(0, st.hearts))}</span>` : '');
   if (st.phase === 'explore') {
     const n = st.read.size;
     ui.quest(`ฟังให้ครบ`, n < IDS.length ? `เดินไปฟังว่าแต่ละคนพูดอะไร (<b>${n}/${IDS.length}</b>)<div class="dots">${IDS.map(id => `<span class="${st.read.has(id) ? 'on' : ''}">${NPC[id].name}</span>`).join('')}</div>` : 'ฟังครบแล้ว! กลับไปหา<b>ยายยูซุ</b>ที่บ่อน้ำร้อน');
@@ -1033,7 +1034,7 @@ async function loseRound() {
 async function backToYuzu() {
   st.phase = 'return'; log('round_end', { round: 1 }); hud();
   const r1 = st.results.filter(r => r.round === 1);
-  await ui.modal(`<h2>หาครบทุกข้อแล้ว!</h2><p>ตอบถูกตั้งแต่ครั้งแรก <b>${r1.filter(r => r.first_try).length}/${R1N}</b> ข้อ · ส้มยูซุ <b>${st.yuzu}</b></p><p class="sub">ต่อไป: กลับไปหายายยูซุ แล้วช่วยยายกรอกใบแจ้งเหตุ</p>`, [{ t: 'ไปหายาย', c: 'green' }]);
+  await ui.modal(`<h2>หาครบทุกข้อแล้ว!</h2><p>ตอบถูกตั้งแต่ครั้งแรก <b>${r1.filter(r => r.first_try).length}/${R1N}</b> ข้อ</p><p class="sub">ต่อไป: กลับไปหายายยูซุ แล้วช่วยยายกรอกใบแจ้งเหตุ</p>`, [{ t: 'ไปหายาย', c: 'green' }]);
   st.lock = false; hud(); ui.toast('กลับไปหา<b>ยายยูซุ</b>ที่บ่อน้ำร้อน 🍊', 3500);
 }
 async function ending() {
