@@ -926,7 +926,7 @@ async function boardWin() {
   await ui.modal(`<h2>จับคู่ครบทุกประโยค!</h2><p>ถูกตั้งแต่ส่งครั้งแรก <b>${firsts}/${qs.length}</b> ประโยค · ได้ส้มยูซุ <b>+${gain}</b></p><div class="cmp1">${rows}</div>`, [{ t: 'ต่อไป', c: 'green' }]);
   const newCards = [...new Set(qs.flatMap(q => q.cards || []))].filter(c => !st.cards.includes(c) && CARDS[c]);
   newCards.forEach(c => addWord(c, CARDS[c][0], CARDS[c][2], 'g1'));
-  if (newCards.length) { st.cards.push(...newCards); await ui.modal(`<h2>ได้การ์ดคำศัพท์ใหม่!</h2>${newCards.map(cardHTML).join('')}`, [{ t: 'เก็บการ์ด', c: 'green' }]); }
+  if (newCards.length) st.cards.push(...newCards);   /* 28 Nov: no word-card popup; the words still go into the guidebook */
   st.lock = false; return ending();
 }
 function beginQ() {
@@ -980,7 +980,7 @@ async function success(q) {
   await ui.modal(`<h2>${q.para ? 'ความหมายตรงกัน!' : 'ตรงกันทุกคำ!'}</h2><p>${praise} ได้ส้มยูซุ <b>+${gain}</b></p><div class="cmp"><div class="side"><b class="lb">ยายถาม</b>${left}</div><div class="side"><b class="lb">ในข้อความ</b>${right}</div></div>`, [{ t: 'ต่อไป', c: 'green' }]);
   const newCards = q.cards.filter(c => !st.cards.includes(c) && CARDS[c]);
   newCards.forEach(c => addWord(c, CARDS[c][0], CARDS[c][2], 'g1'));
-  if (newCards.length) { st.cards.push(...newCards); await ui.modal(`<h2>ได้การ์ดคำศัพท์ใหม่!</h2>${newCards.map(cardHTML).join('')}`, [{ t: 'เก็บการ์ด', c: 'green' }]); }
+  if (newCards.length) st.cards.push(...newCards);   /* 28 Nov: no word-card popup; the words still go into the guidebook */
   st.picks = new Set(); st.lock = false;
   if (st.qi === R1N - 1) return backToYuzu();
   if (st.qi === 8) return ending();
@@ -1059,7 +1059,7 @@ async function ending() {
   cheer.on = false;
   // storyboard S6: reputation across the country
   await ui.wipeIn();
-  const card = document.createElement('div'); card.id = 'rep'; card.innerHTML = `<div class="hq" style="background-image:url(assets/loading.png)"></div><div class="rp paper"><p class="sub">ข่าวดีแพร่ไปทั่วประเทศ</p><p class="title">ชื่อเสียงของ Anti-Fraud Org</p><div class="meter"><i></i></div><p>จากภารกิจนี้ Anti-Fraud Org กลายเป็นหน่วยงานต้านกลโกงที่ได้รับความเชื่อถือมากที่สุดแห่งหนึ่งของประเทศ!</p><button class="green" id="repOk">ต่อไป</button></div>`;
+  const card = document.createElement('div'); card.id = 'rep'; card.innerHTML = `<div class="hq news-bg"><div class="news paper"><div class="mast">ข่าวบึงคาปี้ <small>ฉบับเช้า</small></div><h3>ยายยูซุไม่โดนหลอก! เจ้าหน้าที่คาปี้ช่วยทันเวลา</h3><div class="crowd"><span>👵</span><span>🐹</span><span>🍋</span><span>🦆</span><span>🐸</span><span>🎉</span></div><p>ชาวบ้านบึงคาปี้แห่ขอบคุณ Anti-Fraud Org และตั้งกฎกันมิจฉาชีพ 5 ข้อไว้ใช้ทั้งหมู่บ้าน</p></div></div><div class="rp paper"><p class="sub">ข่าวดีแพร่ไปทั่วประเทศ</p><p class="title">ชื่อเสียงของ Anti-Fraud Org</p><div class="meter"><i></i></div><p>จากภารกิจนี้ Anti-Fraud Org กลายเป็นหน่วยงานต้านกลโกงที่ได้รับความเชื่อถือมากที่สุดแห่งหนึ่งของประเทศ!</p><button class="green" id="repOk">ต่อไป</button></div>`;
   document.body.appendChild(card); await ui.wipeOut();
   ui.sfx.good(); setTimeout(() => card.querySelector('.meter i').style.width = '72%', 300);
   await new Promise(r => card.querySelector('#repOk').onclick = () => { ui.sfx.click(); r(); });

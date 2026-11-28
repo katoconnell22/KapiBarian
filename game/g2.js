@@ -1142,8 +1142,7 @@ async function hack() {
   const bl = document.createElement('div'); bl.id = 'blackout'; document.body.appendChild(bl); ui.sfx.lose();
   await wait(900);
   await ui.say([
-    { who: 'boss', text: 'ไฟดับ!? ทุกจอโดนเจาะพร้อมกัน... นี่ไม่ใช่แค่ข่าวปลอมธรรมดาแล้ว', mood: 'worried' },
-    { text: 'ในความมืด บนโต๊ะของคาปี้ มีถุงส้มยูซุวางอยู่ พร้อมโน้ตลายมือยาย: “ให้ฮีโร่ของยาย 🍊”' },
+    { who: 'boss', text: 'ไฟดับ!? ทุกจอโดนเจาะพร้อมกัน... นี่ไม่ใช่แค่ข่าวปลอมธรรมดาแล้ว', mood: 'worried' },   /* 28 Nov: old yuzu-note easter egg removed */
   ]);
   bl.innerHTML = '<div><span>โปรดติดตามตอนต่อไป</span><b>เกม 3: ด่านตรวจตัวปลอม</b></div>'; bl.classList.add('ttl');
   await wait(2600); bl.remove();

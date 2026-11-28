@@ -302,6 +302,7 @@ const TIP_RE = new RegExp('(“[^”]+”|"[^"]+"|' + TIP_KW.sort((a, b) => b.le
 const tipHTML = t => { const e = tr(t); return e !== t ? esc(e).replace(/(“[^”]+”|"[^"]+")/g, '<mark class="tipk">$1</mark>') : esc(t).replace(TIP_RE, '<mark class="tipk">$1</mark>'); };
 { const c = document.createElement('style'); c.textContent = `.tipb{display:inline-block;font:800 11px Mali,sans-serif;background:#FFD54A;color:#5A3A00;border-radius:10px;padding:1px 8px;margin-right:6px;box-shadow:0 2px 0 rgba(90,58,0,.25);vertical-align:1px}
   mark.tipk{background:linear-gradient(transparent 45%,#FFE27A 45%);color:inherit;font-weight:800;padding:0 1px;border-radius:2px}
+  .rulecard mark.tipk{background:none;color:#FFD86B;text-decoration:underline 3px rgba(255,216,107,.55);text-underline-offset:5px}   /* 28 Nov: on the dark tips card a yellow block hid the white text */
   .bw-sub.tip .ic-bub{box-shadow:0 0 0 3px #FFD54A,0 6px 0 rgba(59,42,32,.2)}
   .rulecard .tipb{font-size:13px;padding:2px 10px}`; document.head.appendChild(c); }
 const meImg = mood => portrait(st.suit ? SUIT : { kapi: true }, { side: 'L', mood, key: st.suit ? 'me_det' : 'me', extra: st.suit ? fedora : undefined });
@@ -1171,7 +1172,7 @@ const CP_BOSS = {
     B: [{ who: 'me', t: 'คำสั่งที่ 13 บอกให้ยกเลิกคำสั่งที่ 12... แต่แฟ้มบอกว่าคืนนี้มีคำสั่งลงทะเบียนแค่ฉบับเดียว แปลว่า', choose: ['คำสั่งที่ 13 ไม่ได้ผ่านฝ่ายทะเบียน น่าสงสัยมาก', 'คงเพิ่งออก ฝ่ายทะเบียนยังไม่ทันลง ไม่เป็นไร'], ok: 0, hl: ['b_1'] },
         { who: 'me', t: 'ข้อ 3 ให้ส่งตราประทับให้คนถือคำสั่ง... เขียนมาเพื่ออะไร?', choose: ['เพื่อเอาตรา "ตัวจริง" ไปใช้เอง', 'เพื่อเก็บตราไว้ให้ปลอดภัย'], ok: 0, hl: ['b_3'] }],
     A: [{ who: 'me', t: 'คำสั่งที่ 12 ข้อ 3 บอกว่า ถ้าบอสออกนอกด่าน ห้ามรับคำสั่งใหม่ผ่านกระดาษ... บอสเพิ่งกลับมาจากข้างนอก ถ้าอย่างนั้น', choose: ['กระดาษคำสั่งใหม่ไม่ควรเชื่อ', 'ต้องทำตามกระดาษที่ใหม่กว่า'], ok: 0, hl: ['a_3'] }],
-    F: [{ who: 'me', t: 'บอสลงนามด้วยลายมือเสมอ... ใบไหนเป็นชื่อพิมพ์?', choose: ['คำสั่งที่ 13', 'คำสั่งที่ 12'], ok: 0, hl: ['f_1'] }],
+    F: [{ who: 'me', t: 'บอสลงนามด้วยลายมือเสมอ... แล้วใบไหนลงชื่อแบบพิมพ์?', choose: ['ใบที่ลงชื่อพิมพ์ "Mr. Monkey (พิมพ์)"', 'ใบที่ลงลายมือ "ม." ในวงกลม'], ok: 0, hl: ['f_1'] }],   /* 28 Nov: answers are the signatures, not order numbers */
   },
   open: { who: 'me', t: 'ไม่มีใครช่วยแล้ว... อ่านเอง คิดเอง' }, proofLine: { who: 'me', t: 'ตัวปลอม... ทีนี้ต้องพิสูจน์ให้ได้' }, hintWho: 'me',
   qwhy: ['ใหม่กว่าไม่ได้แปลว่าจริงกว่า โดยเฉพาะเมื่อมันไม่มีในแฟ้ม', null, 'ทั้งสองใบมีตรา HQ เหมือนกัน ตราจึงตัดสินไม่ได้', 'คราบกาแฟไม่ได้พิสูจน์อะไร ใครก็ทำเปื้อนได้'], question: { t: 'สองคำสั่งขัดกัน คาปี้ควรเชื่อคำสั่งไหน เพราะอะไร?', ok: 1, opts: ['คำสั่งที่ 13 เพราะออกทีหลัง จึงมาแทนคำสั่งเก่า', 'คำสั่งที่ 12 เพราะเป็นฉบับเดียวที่ลงทะเบียนในแฟ้ม', 'คำสั่งที่ 13 เพราะมีตรา HQ และชื่อ Mr. Monkey', 'คำสั่งที่ 12 เพราะมีคราบกาแฟของบอสติดอยู่'] },
@@ -1717,6 +1718,17 @@ async function checkpoint() {
     const P = { A: mkPerson(C), B: mkPerson(C) }; P.A.name = C.id + '_A'; P.B.name = C.id + '_B';
     ['A', 'B'].forEach((k, i) => { P[k].position.set(2.88 - i * 1.26, 0, att ? -15.2 : -12.2); P[k].rotation.y = Math.PI; scene.add(P[k]); });
     if (C.fromDark && !att) { P.A.position.set(-17, 0, -13.0); P.B.position.set(-19, 0, -13.8); }   // they only appear out of the fog in comeBack()
+    /* 28 Nov: the two faces in the window are tappable too: tapping a face stamps that person's CARD (only the cards glow) */
+    if (!d.querySelector('.face-hit')) {
+      const fh = ['A', 'B'].map(k => { const e = document.createElement('button'); e.className = 'hit face-hit'; e.dataset.z = k; e.setAttribute('aria-label', 'face ' + k); d.appendChild(e); return e; });
+      const bb = new THREE.Box3(), pv = new THREE.Vector3();
+      animated.push(() => { const FP = d.userData_faces; if (!d.isConnected || !FP) return; fh.forEach(e => { const o = FP[e.dataset.z];
+        if (!o || !o.parent || !o.visible) { e.style.display = 'none'; return; } bb.setFromObject(o); const hy = bb.min.y + (bb.max.y - bb.min.y) * 0.55;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let n = 0; n < 8; n++) { pv.set(n & 1 ? bb.max.x : bb.min.x, n & 2 ? bb.max.y : hy, n & 4 ? bb.max.z : bb.min.z).project(camera);
+          const x = (pv.x + 1) / 2 * innerWidth, y = (1 - pv.y) / 2 * innerHeight; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        e.style.display = ''; Object.assign(e.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' }); }); });
+    }
+    d.userData_faces = P;
     castFor(C);
     const firstNight = ci === c0 && !att && ci === 0;
     if (firstNight) { player.visible = true; player.position.set(4.0, 0, -15.9); player.rotation.y = -2.2; boss.position.set(4.7, 0, -14.3); boss.rotation.y = -2.6; }   // Kapi waits outside with the boss
@@ -1775,7 +1787,7 @@ async function checkpoint() {
         await new Promise(r => { const h = e => { const b = e.target.closest('.bw-clone'); if (!b) return; if (!coach.beforeStamp()) return; d.removeEventListener('click', h); r(); }; d.addEventListener('click', h); });
         mode = 'face'; close(); ui.sfx.click(); q('.bw-clone').classList.add('armed'); goal();
         const reach = stampReach(), cbs = q('.bw-clone span'); cbs.textContent = 'แตะแท่นหมึก = วางตราคืน';
-        const t = await wait4('.badge[data-z], .bw-clone', 'pick-face');   // stamp a CARD on the desk, or tap the ink pad to put the stamp back
+        const t = await wait4('.badge[data-z], .face-hit[data-z], .bw-clone', 'pick-face');   // stamp a CARD on the desk, or tap the ink pad to put the stamp back
         cbs.textContent = 'ประทับ "ตัวปลอม"';
         if (t.classList.contains('bw-clone')) { await reach.putBack(); reach.remove(); q('.bw-clone').classList.remove('armed'); mode = 'read'; goal(); continue; }
         await reach.slam(t.dataset.z === 'A' ? booth3.cardA : booth3.cardB); await wait(350);
@@ -1876,7 +1888,7 @@ async function checkpoint() {
       real.visible = false; cpStage.doorLight.intensity = 0;
     }
     if (CP_CASES[ci + 1] && CP_CASES[ci + 1].fromDark) await montage();
-    else if (ci < CP_CASES.length - 1) await ui.say([{ who: 'me', text: ci === 0 ? 'เฮ้อ... คนแรกเอง แถวยังยาวอีกเยอะ' : 'อีกสองคน... ไหวน่า', mood: 'worried' }]);
+    else if (ci === 0) await ui.say([{ who: 'me', text: 'เฮ้อ... คนแรกเอง แถวยังยาวอีกเยอะ', mood: 'worried' }]);   /* 28 Nov: 'two more' line removed */
   }
   try { localStorage.setItem('kapi_coach', JSON.stringify({ support, traps: trapSeen, signals, from: 'g3' })); } catch (e) { }
   st.coach = { caseLog, trapSeen, signals, support0, support };

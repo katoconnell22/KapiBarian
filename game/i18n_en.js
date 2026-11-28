@@ -2121,6 +2121,13 @@ export const EXACT = {
 
 "ลืมว่าใครพูดอะไร กลับไปฟังเจ้าตัวซ้ำได้นะเหมียว": "Forgot who said what? Go listen to them again, meow.",
 "ถ้าลืมว่าใครพูดอะไร กลับมาฟังเจ้าตัวได้ตลอด": "If you forget who said what, you can always go back and listen again.",
+"ข่าวบึงคาปี้": "Kapi Lake News",
+"ฉบับเช้า": "Morning edition",
+"ยายยูซุไม่โดนหลอก! เจ้าหน้าที่คาปี้ช่วยทันเวลา": "Grandma Yuzu not fooled! Agent Kapi steps in just in time",
+"ชาวบ้านบึงคาปี้แห่ขอบคุณ Anti-Fraud Org และตั้งกฎกันมิจฉาชีพ 5 ข้อไว้ใช้ทั้งหมู่บ้าน": "Kapi Lake villagers thank Anti-Fraud Org and set 5 anti-scam rules for the whole village",
+"บอสลงนามด้วยลายมือเสมอ... แล้วใบไหนลงชื่อแบบพิมพ์?": "The boss always signs by hand... so which one has a typed name?",
+"ใบที่ลงชื่อพิมพ์ \"Mr. Monkey (พิมพ์)\"": "The one signed \"Mr. Monkey (typed)\"",
+"ใบที่ลงลายมือ \"ม.\" ในวงกลม": "The one with a handwritten \"M\" in a circle",
 "เก็บการ์ด": "Keep card",
 "🔍 ภารกิจ: หาคำในหน้าขวา": "🔍 Quest: find the word on the right page",
 "ที่มีความหมายแบบนี้ แล้วแตะคำนั้น 👉": "that means this, then tap it 👉",

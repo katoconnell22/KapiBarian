@@ -67,6 +67,8 @@ export function createPhoneBattle(o) {
   const info = html => { const i = $('#pbInfo'); if (i) i.innerHTML = html; };
   const stepOn = n => { info(`<small>ขั้น ${n + 1}/3</small><b>${STEPS[n]}</b>${n === 2 && root.dataset.skill ? `<span>${root.dataset.skill}</span>` : ''}`); const r = $('#pbSteps'); if (r) r.dataset.step = n; const t = $('#pbTurn'); if (t) t.classList.toggle('compact', n > 0); };
   const radio = t => { const r = $('#pbRadio'); r.querySelector('p').textContent = t; r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+    /* 28 Nov: the chat sits above Mr. Monkey's box however tall his line is (a long line used to cover the last messages) */
+    if (!r.dataset.ro && window.ResizeObserver) { r.dataset.ro = 1; new ResizeObserver(() => { if (root) root.style.setProperty('--rh', Math.max(96, r.offsetHeight) + 'px'); }).observe(r); }
     if (o.radioVoice && o.ui.sfx.voice) [0, 110, 230].forEach(d => setTimeout(() => o.ui.sfx.voice(o.radioVoice, 1), d)); };
 
   // ---- tutorial spotlight: dim everything except the thing to press and the radio message, with a pulsing ring + arrow ----

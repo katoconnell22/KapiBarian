@@ -115,7 +115,7 @@ function makeKapiHero(look) {
   const inner = cache.get(HERO).clone(true), limbs = {};
   inner.traverse(o => { if (!o.isMesh) return; const om = o.material, n = om.name || '';
     if (/contour/.test(n) || /contour/.test(o.name)) { o.material = new THREE.MeshBasicMaterial({ color: om.color || 0x000000, side: om.side }); o.castShadow = false; return; }
-    const m = new THREE.MeshToonMaterial({ color: om.color, map: om.map || null, vertexColors: !!o.geometry.attributes.color, gradientMap: gradTex, side: om.side, transparent: om.transparent, opacity: om.opacity });
+    const m = new THREE.MeshToonMaterial({ color: om.color, map: om.map || null, vertexColors: !!o.geometry.attributes.color, gradientMap: gradTex, side: om.side, transparent: om.opacity < 1 || om.transparent && /glass/.test(n), opacity: om.opacity, depthWrite: !(om.opacity < 1) });
     if (om.emissive) m.emissive = om.emissive; m.name = n === 'eye' ? 'Eye' : n; o.material = m; o.castShadow = true; o.receiveShadow = false; });
   const root = new THREE.Group(), body = new THREE.Group(); body.add(inner); root.add(body);
   // fit to Kapi's height, feet on the ground
@@ -128,6 +128,11 @@ function makeKapiHero(look) {
   [['-1', 'legL'], ['1', 'legR']].forEach(([k, key]) => { if (!feet[k].length) return; const b = new THREE.Box3(); feet[k].forEach(o => b.expandByObject(o));
     const piv = new THREE.Group(); piv.position.set((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2); body.add(piv); piv.updateMatrixWorld(true);
     feet[k].forEach(o => piv.attach(o)); limbs[key] = piv; });
+  /* 28 Nov: when a camera is right behind Kapi's head (talk and battle shots), it sits inside the cape and shows its lining
+     as a strip; hide the cape for that camera only. The check runs on a body mesh that is always drawn. */
+  const capeM = [], wp = new THREE.Vector3(); let torso = null;
+  inner.traverse(o => { if (!o.isMesh) return; if (/cape/.test(o.name) || /cape/.test(o.material.name)) capeM.push(o); else if (!torso && /torso|jacket/.test(o.name + o.material.name)) torso = o; });
+  if (torso && capeM.length) torso.onBeforeRender = (r, sc, cam) => { root.getWorldPosition(wp); wp.y += 0.9; const show = cam.position.distanceTo(wp) > 1.9; capeM.forEach(o => { o.visible = show; }); };
   const fb = new THREE.Box3().setFromObject(root);
   root.userData = { limbs, body, phase: Math.random() * 6, walk: 0, height: fb.max.y, inner, kapi: true, hero: true };
   return root;
