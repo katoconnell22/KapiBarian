@@ -591,7 +591,7 @@ const diaryEl = (() => { const d = document.createElement('div'); d.id = 'diary'
 const pick = sel => new Promise(r => { const h = e => { const b = e.target.closest(sel); if (!b || b.disabled) return; diaryEl.removeEventListener('click', h); r(b); }; diaryEl.addEventListener('click', h); });
 const MAP_SVG = `<svg viewBox="0 0 320 200" class="dmap"><rect width="320" height="200" rx="14" fill="#CFE8B8"/><path d="M0 150 Q80 120 150 160 T320 140 V200 H0Z" fill="#9FD3E6"/><path d="M40 40 L280 40" stroke="#E8CFA0" stroke-width="10"/><path d="M160 40 L160 170" stroke="#E8CFA0" stroke-width="10"/>
   <circle cx="250" cy="70" r="22" fill="#7DBA56"/><rect x="246" y="78" width="8" height="18" fill="#8A5A36"/><rect x="60" y="62" width="44" height="30" rx="4" fill="#F4A72C"/><rect x="200" y="22" width="60" height="14" rx="4" fill="#B8B0A8"/><rect x="46" y="150" width="40" height="8" fill="#A0673A"/></svg>`;
-async function readPage(P) { ui.sfx.music('flashback', { vol: 0.2 });   /* 28 Nov music */
+async function readPage(P) { ui.sfx.music('opening', { vol: 0.22 });   /* 28 Nov music */
   window.__g4P = P;   // test hook (read only)
   const miss = { place: 0, proof: 0 }, t0 = performance.now();
   diaryEl.innerHTML = `<div class="dbook"><div class="dpage"><div class="dhead"><b>${esc(P.title || 'ไดอารี่ของบันนีเลียส')}</b><span>${esc(P.sub || `หน้า ${P.no} · ${P.date}`)}</span></div>
