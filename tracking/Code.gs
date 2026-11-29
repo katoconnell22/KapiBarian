@@ -74,10 +74,10 @@ function write(msg) {
   if (coach.caseLog) extra.cases = coach.caseLog.map(c => `${c.name}: tries ${c.tries}, q ${c.q}, ev ${c.ev}`).join(' | ');
 
   ss.getSheetByName('Sessions').appendRow([
-    now, msg.status || 'done', msg.player_id || '', E.name || '', msg.class || '', E.scene || '', SCENES[E.scene] || '',
+    now, msg.status || 'done', msg.player_id || '', E.name || '', class_(msg), E.scene || '', SCENES[E.scene] || '',
     msg.lang || '', msg.device || '', msg.test ? 1 : 0,
     E.started || '', round_((E.total_s || 0) / 60, 2), end.won === 0 ? 'lost' : msg.status === 'quit' ? 'quit' : 'done',
-    pick_(end.level, ''), items.length, firstTry, items.length ? round_(firstTry / items.length * 100, 0) : '',
+    pick_(end.level, end.help, ''), items.length, firstTry, items.length ? round_(firstTry / items.length * 100, 0) : '',
     items.reduce((a, r) => a + (r.misses || 0), 0), items.reduce((a, r) => a + (r.hints || 0), 0),
     pick_(supportStart, ''), pick_(supportEnd, ''),
     Object.keys(parts).length ? JSON.stringify(parts) : timeline_(ev, true),
@@ -85,7 +85,7 @@ function write(msg) {
   ]);
 
   const ans = ss.getSheetByName('Answers');
-  const rows = items.map(r => [now, msg.status || 'done', msg.player_id || '', E.name || '', msg.class || '', E.scene || '',
+  const rows = items.map(r => [now, msg.status || 'done', msg.player_id || '', E.name || '', class_(msg), E.scene || '',
     r.id, r.first_try, r.misses, r.hints, r.time, JSON.stringify(r.raw).slice(0, 2000)]);
   if (rows.length) ans.getRange(ans.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
 
@@ -97,9 +97,11 @@ function write(msg) {
 // every game stores its results a little differently: turn each one into the same shape
 function item_(scene, r) {
   const id = r.q || r.case || r.id || (r.page != null ? 'page ' + r.page : '') || '';
-  let misses = r.misses != null ? (typeof r.misses === 'object' ? sum_(r.misses) : r.misses)
-    : r.wrong != null ? r.wrong + (r.wrong_skill || 0)
-    : r.attempts != null ? r.attempts - 1 : 0;
+  // 29 Nov: always a number. Game 1 used to send "wrong" as the names it picked ("barami"), which became "barami0".
+  let misses = r.misses != null ? num_(r.misses)
+    : r.attempts != null ? Math.max(0, (+r.attempts || 0) - 1)
+    : r.wrong != null ? num_(r.wrong) + num_(r.wrong_skill)
+    : 0;
   if (scene === 'g3' && r.tries > 1) misses += r.tries - 1;   // a wrong stamp (the case restarts) counts too
   const first = r.first_try != null ? (r.first_try ? 1 : 0) : misses === 0 ? 1 : 0;
   return { id: String(id), first_try: scene === 'g3' ? (misses === 0 ? 1 : 0) : first, misses, hints: r.hints || r.help || 0, time: r.time_s != null ? r.time_s : '', raw: r };
@@ -112,8 +114,19 @@ function timeline_(ev, firstOnly) {
   return out.join(' · ').slice(0, firstOnly ? 1000 : 4000);
 }
 
+// a count from whatever a game sent: a number, "a|b" (one per name), or { part: n } (added up)
+function num_(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  if (typeof v === 'object') return sum_(v);
+  const n = Number(v); if (!isNaN(n)) return n;
+  return String(v).split('|').filter(String).length;
+}
 function pick_() { for (let i = 0; i < arguments.length; i++) if (arguments[i] !== undefined && arguments[i] !== null) return arguments[i]; return ''; }
 function sum_(o) { return Object.keys(o).reduce((a, k) => a + (+o[k] || 0), 0); }
+// the class code: from the message, else from the entry (older game versions), else blank
+function class_(msg) { return msg.class || (msg.entry && msg.entry.class) || ''; }
 function round_(x, d) { const p = Math.pow(10, d); return Math.round(x * p) / p; }
 function log_(kind, a, b) {
   const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Errors') || ss.insertSheet('Errors');
@@ -122,6 +135,10 @@ function log_(kind, a, b) {
 
 // try it from the editor: Run > testWrite, then look at the tabs
 function testWrite() {
+  write({ status: 'done', player_id: 'test', class: 'TEST', lang: 'th', device: 'editor', test: 1, entry: {
+    scene: 'g1', name: 'ทดสอบ', started: new Date().toISOString(), total_s: 600,
+    events: [{ ev: 'start', t: 0 }, { ev: 'scene_end', t: 600, level: 2, board: 'mid' }],
+    results: [{ q: 'Q2', round: 1, first_try: 0, attempts: 2, misses: 1, wrong_who: 'barami', hints: 1, time_s: 50 }, { q: 'B4', round: 2, first_try: 1, attempts: 1, misses: 0, hints: 0, time_s: 30 }] } });
   write({ status: 'done', player_id: 'test', class: 'TEST', lang: 'th', device: 'editor', test: 1, entry: {
     scene: 'g4', name: 'ทดสอบ', started: new Date().toISOString(), total_s: 300,
     events: [{ ev: 'start', t: 0, support: 1 }, { ev: 'part', t: 120, part: 'story', s: 120 }, { ev: 'scene_end', t: 300, won: 1, level: 2, support0: 1, support: 0 }],

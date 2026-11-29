@@ -9,7 +9,7 @@ import { saveReport, openReportBook, starsFor } from './reportbook.js';
 import { reportFace } from './reportface.js';
 import { makeCritter, animateCritter } from './critters.js';
 import { makeBaboon, animateMonkey } from './monkey.js';
-import { createUI, createControls, esc, gloom } from './ui.js';
+import { createUI, createControls, esc, gloom, tapTalk, walkText, talkText, clearOfHud } from './ui.js';
 import { portrait } from './portrait.js';
 import { makeBunnybot } from './bunnybot.js';
 import { guideButton } from './guidebook.js';
@@ -382,7 +382,8 @@ const keysDown = {};
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keysDown[k] = true; if (k === 'e' && !st.lock && near) { e.preventDefault(); near.act(); } if (k === ' ') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keysDown[e.key.toLowerCase()] = false);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-canvas.addEventListener('pointerdown', e => { if (st.lock) return; ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) target = p; });
+/* 29 Nov: no more tap-to-walk (joystick on phones, keys on laptops). Tapping the person you stand next to still talks. */
+canvas.addEventListener('pointerdown', e => { if (st.lock) return; tapTalk(e, camera, near); });
 $('#prompt').onclick = () => near && !st.lock && near.act();
 const PR = 0.42;
 const blocked = (x, z) => {
@@ -466,7 +467,7 @@ function updateGuide(t) {
   if (p.z > 1 || Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.88) {
     let x = p.x, y = p.y; if (p.z > 1) { x = -x; y = -y; }
     const a = Math.atan2(y, x), m = Math.max(Math.abs(x) / 0.72, Math.abs(y) / 0.55);
-    edge.style.display = ''; edge.style.left = ((x / m + 1) / 2 * innerWidth) + 'px'; edge.style.top = ((1 - (y / m + 0.12)) / 2 * innerHeight) + 'px';
+    edge.style.display = ''; { const P = clearOfHud((x / m + 1) / 2 * innerWidth, (1 - (y / m + 0.12)) / 2 * innerHeight); edge.style.left = P[0] + 'px'; edge.style.top = P[1] + 'px'; }
     edge.firstChild.style.transform = `rotate(${-a}rad)`;
   }
 }
@@ -1068,7 +1069,15 @@ async function intro() {
   await ui.wipeIn(); boss.position.copy(bossHome); boss.rotation.set(0, 0, 0); await ui.wipeOut();
   shot([0.8, 3.2, 3.0], [-4.2, 1.0, 8.6], 1.5); await wait(1400); camShot = null;
   log('intro_done');
+  await howToG2();
   startExplore();
+}
+/* 29 Nov: one simple how-to card before the first task of the game */
+function howToG2() {
+  return ui.howTo({ game: 'เกม 2', title: 'หยุดข้อความปลอม', walk: true,
+    goal: 'อ่านให้เข้าใจว่าข้อความ “แจกเงิน 5,000 บาท” หลอกยายยูซุยังไง',
+    steps: [['🧓', 'ไปหายายยูซุที่ป้ายรถเมล์', 'ตามลูกศรสีส้ม แล้วกดคุย'], ['📱', 'PHONE DIVE: สู้ไวรัสในมือถือ', 'ทำทีละขั้น: ① ดูว่าไวรัสทำอะไร ② เลือกอาวุธที่แก้ได้ ③ อ่านแชทแล้วตอบ']],
+    note: 'ตาแรก คาปี้จะเล่นให้ดูก่อน 1 ตา · ตอบผิดไม่เป็นไร Mr. Monkey จะบอกใบ้ทางวิทยุ' });
 }
 async function gpsShots(ids) {
   for (const id of ids) { const c = CL[id].at; shot([c[0] + 3, 4, c[1] + 6], [c[0], 1, c[1]], 2.4); ui.toast(`<b class="disp">GPS ซูเปอร์</b><br>${HEROES[id].icon} ${HEROES[id].client.name} · ${esc(HEROES[id].part)}`, 1600); await wait(1600); }
@@ -1077,7 +1086,7 @@ async function gpsShots(ids) {
 function startExplore() {
   ui.sfx.music('flying', { vol: 0.12 });   /* 28 Nov: the flying music carries on in the city, a bit softer */
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
-  ui.toast('เดินไปหายายยูซุ แล้วกดปุ่มคุย', 3500);
+  ui.toast(`เดินไปหายายยูซุ แล้วกดปุ่มคุย<br><small>${walkText()}</small>`, 4500);
 }
 async function talkBoss() {
   if (st.lock) return;
@@ -1200,6 +1209,6 @@ devPanel();
 $('#loading').addEventListener('click', async () => {
   $('#loading').remove();
   if (JUMP) devJump(JUMP);
-  else if (Q.has('skip')) { suitUp(); player.position.set(-1.6, 0, 3.6); await ui.wipeOut(); startExplore(); }
+  else if (Q.has('skip')) { suitUp(); player.position.set(-1.6, 0, 3.6); await ui.wipeOut(); await howToG2(); startExplore(); }
   else intro();
 }, { once: true });

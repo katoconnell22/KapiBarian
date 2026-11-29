@@ -2,6 +2,10 @@
 // Players should never see technical errors. Problems are logged to the console only, and if a scene
 // fails while loading, the loading screen offers a friendly "tap to try again" instead.
 
+// class code for the playtest sheet: the teacher's link is usually index.html?class=M1-3, and the menu links
+// don't carry it, so remember it on this device the moment any page sees it (29 Nov: the class column was always empty)
+(() => { try { const c = new URLSearchParams(location.search).get('class'); if (c) localStorage.setItem('kapi_class', c.trim().slice(0, 40)); } catch (e) { } })();
+
 // tab icon (a missing icon shows up as an error in some previews)
 (() => { if (document.querySelector('link[rel="icon"]')) return; const l = document.createElement('link'); l.rel = 'icon'; l.href = 'assets/icon.png'; document.head.appendChild(l); })();
 

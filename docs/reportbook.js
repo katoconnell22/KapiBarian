@@ -125,7 +125,19 @@ function css() {
 #rbook .face img{object-fit:contain!important;object-position:center!important;background:#fff!important}
 #rbook .stk{position:absolute;right:14px;top:10px;z-index:2;font:900 13px 'Mali';color:#fff;background:#FF3D9A;border-radius:10px;padding:3px 10px;transform:rotate(8deg);box-shadow:2px 2px 0 rgba(0,0,0,.15);animation:rbPop .6s cubic-bezier(.2,1.8,.4,1) both .5s}
 @media (max-height:430px){#rbook .doodle{display:none}#rbook .rb{padding-right:46px}#rbook .pg{padding:8px 12px}#rbook .tabs button{width:38px;height:44px;font-size:14px}#rbook .tabs button i{font-size:14px}#rbook .tabs button.on{width:44px}#rbook .grid{gap:7px}#rbook .cd{min-height:70px;padding:6px 4px}#rbook .counts{margin:6px 0 2px}#rbook .dt{gap:6px}#rbook .sec{padding:6px 10px}#rbook .sec p,#rbook .sec li{font-size:13px}#rbook .btns{padding-top:6px}#rbook .btns button{padding:5px 12px;font-size:14px}#rbook .monkey .mo{font-size:30px}}
-@media (max-width:640px) and (orientation:portrait){#rbook .rb{grid-template-columns:1fr;grid-template-rows:auto 1fr}}`;
+@media (max-width:640px) and (orientation:portrait){#rbook .rb{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+#rbstars{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(59,42,32,.55);animation:rsIn .3s}
+#rbstars .rs-card{width:min(440px,90vw);text-align:center;background:#FFFDF6;border:5px solid #fff;border-radius:26px;padding:14px 18px 16px;box-shadow:0 0 0 4px var(--c),0 10px 0 rgba(0,0,0,.2);animation:rsPop .45s cubic-bezier(.3,1.6,.5,1)}
+#rbstars small{display:inline-block;font:800 12px 'Mali';color:#fff;background:var(--c);border-radius:10px;padding:1px 10px}
+#rbstars h2{margin:4px 0 0;font:800 clamp(22px,4vw,30px) 'Mali';color:#3B2A20}
+#rbstars .rs-row{display:flex;justify-content:center;gap:10px;margin:6px 0 2px}
+#rbstars .rs-row i{font-style:normal;font-size:clamp(46px,11vh,70px);line-height:1;color:#E2D6C2;text-shadow:0 3px 0 rgba(0,0,0,.1)}
+#rbstars .rs-row i.on{color:#F4B400;animation:rsStar .5s cubic-bezier(.3,1.8,.5,1) both;animation-delay:var(--d)}
+#rbstars .rs-v{display:block;font:900 22px 'Mali'}
+#rbstars p{margin:2px 0 10px;font:600 14px/1.4 'Sarabun';color:#6B5546}
+@keyframes rsIn{from{opacity:0}}
+@keyframes rsPop{from{transform:scale(.8);opacity:0}}
+@keyframes rsStar{0%{transform:scale(0) rotate(-40deg);color:#E2D6C2}60%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1)}}`;
   document.head.appendChild(s);
 }
 const STAMP = { ok: '<b class="stp ok">✓</b>', retry: '<b class="stp retry">↺</b>', miss: '<b class="stp miss">✗</b>' };
@@ -138,8 +150,27 @@ const doodles = () => '';   /* no emoji doodles */
 
 /* tab: 'g1'..'g4' or 'all'. opts.buttons: [{ t, c }] shown on the right page; resolves with the button index (or -1 when closed).
    opts.fresh: the tab was just unlocked (shows a "new tab!" sticker). */
-export function openReportBook(ui, tab = null, { buttons = null, fresh = false } = {}) {
+/* 29 Nov playtest: every game ends on a big 1 to 3 star card before the book opens (same stars() as the book) */
+export function starReveal(ui, gid) {
+  const G = GAMES.find(g => g.id === gid), E = loadReports()[gid]; if (!G || !E) return Promise.resolve();
   css();
+  const n = E.stars || 1, [vw, vc] = VERDICT(n), it = E.items || [], ok = it.filter(x => x.m === 'ok').length;
+  const why = n >= 3 ? 'เก่งมาก! อ่านแบบนี้ต่อไปนะ' : n === 2 ? 'ดีมากแล้ว อีกนิดเดียวก็ได้ 3 ดาว' : 'ผ่านด่านแล้ว! รอบหน้าลองอ่านให้ชัวร์ก่อนตอบ';
+  return new Promise(res => {
+    const d = document.createElement('div'); d.id = 'rbstars';
+    d.innerHTML = `<div class="rs-card" style="--c:${G.color}"><small>${esc(LANG === 'en' ? G.en : G.th)}</small><h2>ภารกิจสำเร็จ!</h2>
+      <div class="rs-row">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}" style="--d:${0.35 + i * 0.35}s">★</i>`).join('')}</div>
+      <b class="rs-v" style="color:${vc}">${vw}</b><p>${it.length ? `ถูกตั้งแต่ครั้งแรก ${ok} จาก ${it.length} ข้อ<br>` : ''}${why}</p>
+      <button class="green">ดูสมุดรายงาน 📒</button></div>`;
+    document.body.appendChild(d);
+    try { ui && ui.sfx && ui.sfx.win && ui.sfx.win(); } catch (e) { }
+    [0, 1, 2].forEach(i => { if (i < n) setTimeout(() => { try { ui.sfx.pop(); } catch (e) { } }, 350 + i * 350); });
+    d.querySelector('button').onclick = () => { try { ui.sfx.click(); } catch (e) { } d.remove(); res(); };
+  });
+}
+export async function openReportBook(ui, tab = null, { buttons = null, fresh = false } = {}) {
+  css();
+  if (fresh && tab && tab !== 'all') await starReveal(ui, tab);
   const R = loadReports(), done = id => !!R[id], allDone = GAMES.every(g => done(g.id));
   if (!tab) tab = [...GAMES].reverse().find(g => done(g.id))?.id || 'g1';
   if (tab === 'all' && !allDone) tab = 'g4';

@@ -2,6 +2,16 @@
 
 Read HANDOFF.md first for how the project works. This file is the to-do list from the first playtest (2 surveys, 5 tracked players, Ben's feedback).
 
+## Status (29 Nov, evening): done
+All of "Must do" 1 to 7 is built and tested with bots on a 844x390 / 750x400 / 667x375 phone (touch) and a 1280x720 laptop, in Thai and English. Details are in HANDOFF.md, section "29 Nov: playtest iteration". Kat's extra asks are done too: full Thai/English sweep, a how-to-play card at the start of every game, and a 3-line mission email.
+
+Still open:
+* **Ask Kat first** (mission locks): not built. Everything stays open, as agreed before.
+* **Nice to have**: not started.
+* **Real phone test**: the "buttons sometimes don't work" fix (pointerdown + second-finger tap fallback) was tested with emulated touch only. Please try it on a real phone in landscape: hold the joystick with the left thumb and press Talk / dialogue / card buttons with the right.
+* **Kat:** paste the new `tracking/Code.gs` into Apps Script and deploy a new version (tracking/README.md has the steps). Give each class a link ending in `?class=CODE`.
+* Item 4 (phone battle): cheap fixes are in. Still worth watching one student play floor 1 to see if it is clear now.
+
 ## Setup
 1. Run: `cd game && python3 -m http.server 8000`, open `http://localhost:8000/index.html`.
 2. Jump to a game: `s2.html` (Game 1), `g2.html`, `g3.html`, `g4.html`. Add `?lang=en` for English.
@@ -33,10 +43,8 @@ Read HANDOFF.md first for how the project works. This file is the to-do list fro
 * Make hearts kinder: `st.hearts = 4` in `s2.js` (~848); the rules are explained around line ~993. Consider 5 hearts or only losing a heart on the 3rd miss.
 * Hardest items in the data: B4, R1-3, R1-6 (board round). Check their wording.
 
-### 4. Phone battle still confusing (one player "confused in the phone battle")
-* There is ALREADY a guided first battle: Kapi plays the first turn as a worked example, then a spotlight dims the screen and points at what to press (`o.demo`, `spot()` in `game/phonebattle.js`, ~line 77 and ~288 to 376). Do not build a new one.
-* Instead, find out where it still confuses: ask the player, or watch someone play on a phone. Likely spots: the 3-step order (pick skill, then answer, then tap evidence) and small text on short phone screens.
-* Cheap fixes: show "Step 1/2/3" bigger, keep the spotlight on for the whole first floor, and check the panel on a 750x400 screen.
+### 4. Explain the phone battle (one player "confused in the phone battle")
+* Make the first turn a guided turn: point at the virus move, then the skill that beats it, then the chat line. Code: `game/phonebattle.js`.
 
 ### 5. Back button in dialogue (Ben skipped lines by accident)
 * Add a small "back" button to the dialogue box that shows the previous line. Code: `ui.say()` in `game/ui.js`.

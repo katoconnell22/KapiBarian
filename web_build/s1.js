@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { PAL, preload, loadCapy, place, makeCapy, animateCapy, colliders, gradTex } from './world.js';
 import { makeBaboon, animateMonkey } from './monkey.js';
 import { makeCritter, animateCritter } from './critters.js';
-import { createUI, createControls, esc } from './ui.js';
+import { createUI, createControls, esc, tapTalk, walkText, talkText, clearOfHud } from './ui.js';
 import { portrait } from './portrait.js';
 import { buildOffice } from './officefloor.js';
 import { DEV, JUMP, devPanel, devTag } from './dev.js';
@@ -129,11 +129,8 @@ const keysDown = {};
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keysDown[k] = true; if (k === 'e' && !st.lock && near) { e.preventDefault(); near.act(); } if (k === ' ' ) { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keysDown[e.key.toLowerCase()] = false);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-canvas.addEventListener('pointerdown', e => {
-  if (st.lock || st.pov) return;
-  ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera);
-  const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) target = p;
-});
+/* 29 Nov: no more tap-to-walk (joystick on phones, keys on laptops). Tapping the person you stand next to still talks. */
+canvas.addEventListener('pointerdown', e => { if (st.lock || st.pov) return; tapTalk(e, camera, near); });
 $('#prompt').onclick = () => near && !st.lock && near.act();
 const PR = 0.42;  // body + big head radius so the face never enters walls
 const blocked = (x, z) => {
@@ -208,7 +205,7 @@ function updateGuide(t) {
   if (p.z > 1 || Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.88) {
     let x = p.x, y = p.y; if (p.z > 1) { x = -x; y = -y; }
     const a = Math.atan2(y, x), m = Math.max(Math.abs(x) / 0.72, Math.abs(y) / 0.55);
-    edge.style.display = ''; edge.style.left = ((x / m + 1) / 2 * innerWidth) + 'px'; edge.style.top = ((1 - (y / m + 0.12)) / 2 * innerHeight) + 'px';
+    edge.style.display = ''; { const P = clearOfHud((x / m + 1) / 2 * innerWidth, (1 - (y / m + 0.12)) / 2 * innerHeight); edge.style.left = P[0] + 'px'; edge.style.top = P[1] + 'px'; }
     edge.firstChild.style.transform = `rotate(${-a}rad)`;
   }
 }
@@ -326,10 +323,6 @@ const TASKS = [
   { t: 'รับสมุดคู่มือ', d: 'ดาวน์โหลดสมุดคู่มือคาปิบาเรียน', p: 0 },
   { t: 'ออกเดินทาง', d: 'ไปหมู่บ้านบึงคาปี้', p: 0 },
 ];
-const NEWS = `<div class="news"><div class="mast">คาปี้รายวัน</div><div class="date"><span>ฉบับเช้า</span><span>ราคา 5 บาท</span></div>
-  <div class="hd">สายลวงระบาด! ชาวบึงคาปี้รับโทรศัพท์ปริศนาเพียบ</div>
-  <p>ช่วงสัปดาห์ที่ผ่านมา ผู้สูงอายุในหมู่บ้านบึงคาปี้หลายคนได้รับโทรศัพท์จากคนที่อ้างว่าเป็นเจ้าหน้าที่ธนาคาร บางคนถูกขอรหัสผ่านและข้อมูลส่วนตัว</p>
-  <p>ผู้ใหญ่บ้านฝากเตือนว่า อย่าเพิ่งเชื่อ ให้ตรวจสอบก่อนทุกครั้ง</p></div>`;
 const GUIDE = `<div class="steps"><div><b>1. หั่นคำถาม</b>แตะคำในเครื่องหมายคำพูด</div><div><b>2. อ่านทีละท่อน</b>เปิดโหมดหั่นท่อน</div><div><b>3. เทียบให้ครบทุกคำ</b>เจอคำเดียวยังไม่พอ ต้องตรงกันทั้งวลี</div></div>
   <p>ป้ายท่อน: <span class="tag t-event">เหตุการณ์</span> <span class="tag t-key">ข้อมูลสำคัญ</span> <span class="tag t-opinion">ความคิดเห็น</span> <span class="tag t-advice">คำแนะนำ</span></p>`;
 
@@ -369,14 +362,13 @@ async function openComputer() {
   const kick = () => { typing = 0.35; };
   function page1(back) {
     win.onscroll = null;
-    win.innerHTML = `<div class="mail"><div class="from">จาก: Mr. Monkey (หัวหน้า) · ถึง: ${esc(st.name)}</div><b>เรื่อง: แฟ้มภารกิจ #001 หมู่บ้านบึงคาปี้</b></div>
-      <dl class="file">
-        <dt>สถานที่</dt><dd class="line">หมู่บ้านบึงคาปี้</dd>
-        <dt>ข้อมูลหมู่บ้าน</dt><dd class="line">ผู้อยู่อาศัยกว่า 70% เป็นผู้สูงอายุ</dd>
-        <dt>ปัญหา</dt><dd class="line">ช่วงนี้มีสายโทรศัพท์แปลก ๆ และข้อความหลอกลวงเข้ามาในหมู่บ้านบ่อย ๆ (ดูข่าวแนบ)</dd>
-        <dt>ภารกิจ</dt><dd class="line">ให้ความรู้เรื่องข้อมูลส่วนตัว เสริมความปลอดภัย และสอนให้ทุกคนรู้ทันการโกง</dd>
-        <dt>วิธีทำงาน</dt><dd class="line" id="keyline">ชาวบ้านแต่ละคนรู้ข้อมูลกันคนละชิ้น เราต้องเดินไปคุยกับทุกคน อ่านให้ละเอียด แล้วหาให้ได้ว่าใครพูดอะไร โดยคำต้องตรงกันทุกคำ</dd>
-      </dl>${NEWS}<div style="display:flex;justify-content:flex-end"><button class="green" id="readDone">${back ? 'กลับไปตอบคำถาม' : 'อ่านจบแล้ว'}</button></div>`;
+    /* 29 Nov playtest: the email is 3 short lines now (a player didn't want to read the long one with the news clipping) */
+    win.innerHTML = `<div class="mail"><div class="from">จาก: Mr. Monkey (หัวหน้า) · ถึง: ${esc(st.name)}</div><b>เรื่อง: ภารกิจแรก หมู่บ้านบึงคาปี้</b></div>
+      <dl class="file short">
+        <dt>ที่ไหน</dt><dd class="line">หมู่บ้านบึงคาปี้</dd>
+        <dt>เกิดอะไร</dt><dd class="line">มีคนโทรหลอกผู้สูงอายุในหมู่บ้าน</dd>
+        <dt>งานของเรา</dt><dd class="line" id="keyline">คุยกับชาวบ้านทุกคน แล้วหาให้ได้ว่าใครพูดอะไร โดยคำต้องตรงกันทุกคำ</dd>
+      </dl><div style="display:flex;justify-content:flex-end"><button class="green" id="readDone">${back ? 'กลับไปตอบคำถาม' : 'อ่านจบแล้ว'}</button></div>`;
     const upd = () => { kick(); const max = win.scrollHeight - win.clientHeight; const f = max <= 4 ? 1 : Math.min(1, win.scrollTop / max); scrollMax = Math.max(scrollMax, f); if (!back) { TASKS[0].p = Math.max(TASKS[0].p, f); draw(); } meter.style.width = Math.round(scrollMax * 100) + '%'; };
     win.scrollTop = 0; win.onscroll = upd; upd();
     if (back) { const k = win.querySelector('#keyline'); k.classList.add('hint'); setTimeout(() => k.scrollIntoView({ block: 'center' }), 50); }
@@ -394,13 +386,13 @@ async function openComputer() {
       tries++; kick();
       if (btn.dataset.o === '1') {
         ui.sfx.good(); btn.classList.add('ok'); win.querySelectorAll('.opts button').forEach(x => x.disabled = true);
-        fb.innerHTML = '<b>ใช่เลย!</b> หัวข้อ "วิธีทำงาน" เขียนไว้ว่า <mark>หาให้ได้ว่าใครพูดอะไร โดยคำต้องตรงกันทุกคำ</mark> นี่คือเป้าหมายการอ่านของเรา';
+        fb.innerHTML = '<b>ใช่เลย!</b> หัวข้อ "งานของเรา" เขียนไว้ว่า <mark>หาให้ได้ว่าใครพูดอะไร โดยคำต้องตรงกันทุกคำ</mark> นี่คือเป้าหมายการอ่านของเรา';
         fb.classList.remove('hidden'); TASKS[1].p = 1; draw(); log('goal_done', { attempts: tries, wrong: wrongs.join('|') });
         win.querySelector('#slot').outerHTML = '<button class="green" id="next">ต่อไป</button>';
         win.querySelector('#next').onclick = () => { ui.sfx.click(); page3(); };
       } else {
         ui.sfx.bad(); btn.classList.add('no'); btn.disabled = true; wrongs.push(btn.dataset.o); TASKS[1].p = Math.min(0.66, tries / 3); draw();
-        fb.innerHTML = tries === 1 ? 'ยังไม่ใช่ ลองกด <b>กลับไปดูอีเมล</b> แล้วอ่านหัวข้อ "วิธีทำงาน" อีกครั้ง' : 'กลับไปดูอีเมล บรรทัดที่ไฮไลต์ไว้คือคำตอบนะ';
+        fb.innerHTML = tries === 1 ? 'ยังไม่ใช่ ลองกด <b>กลับไปดูอีเมล</b> แล้วอ่านหัวข้อ "งานของเรา" อีกครั้ง' : 'กลับไปดูอีเมล บรรทัดที่ไฮไลต์ไว้คือคำตอบนะ';
         fb.classList.remove('hidden');
       }
     });
@@ -473,6 +465,8 @@ async function intro() {
   await new Promise(r => setTimeout(r, 1500));
   await burst('เจ้าหน้าที่ใหม่! เข้ามาที่ห้องผมหน่อย มีภารกิจด่วน!');
   await ui.say([{ who: 'me', text: 'หัวหน้าเรียกแล้ว! ไปเลย', mood: 'surprised', emo: '!' }]);
+  /* 29 Nov: a simple how-to card before the first walk (controls were the biggest complaint) */
+  await ui.howTo({ title: 'เดินในเกมยังไง', walk: true, steps: [['➡️', 'ตามลูกศรสีส้ม', 'ลูกศรชี้ว่าต้องไปที่ไหนต่อ'], ['📌', 'ดูการ์ดภารกิจมุมซ้ายบน', 'บอกว่าตอนนี้ต้องทำอะไร']], go: 'เข้าใจแล้ว ไปเลย!' });
   camShot = null; st.lock = false; st.phase = 'explore'; ctl.show(true); $('#hud-tr').classList.remove('hidden');
   ui.quest('ภารกิจ', 'ตามลูกศรไปที่<b>ห้องหัวหน้า</b> ทักทายเพื่อนร่วมงานระหว่างทางได้นะ');
   mark('boss', true);

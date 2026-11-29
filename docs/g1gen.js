@@ -41,6 +41,8 @@ export function generateRound(SPEECH, round, ids, count, names, seed = Date.now(
   ids.forEach(id => sp[id].forEach((c, ci) => candidates(c.text, round === 1 ? 2 : 3, round === 1 ? 6 : 8).forEach(cand => {
     if (ids.some(o => o !== id && full[o].includes(cand.p))) return;                  // must be unique to this villager
     if (full[id].split(cand.p).length > 2) return;                                     // and appear once
+    /* 29 Nov playtest: the phrase must hold at least one word nobody else says (e.g. not "บนเว็บไซต์ทางการ", where only "บน" differs from น้องบิงซู) */
+    if (!cand.ws.some(w => w.length > 2 && !STOP.has(w) && ids.every(o => o === id || !wordSet[o].has(w)))) return;
     const near = {};
     ids.forEach(o => { if (o === id) return; const w = cand.ws.find(x => x.length > 2 && !STOP.has(x) && wordSet[o].has(x)); if (w) near[o] = w; });
     pool.push({ id, ci, ...cand, near, tag: c.tag });

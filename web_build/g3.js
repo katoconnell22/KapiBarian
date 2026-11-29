@@ -10,7 +10,7 @@ import { guideButton } from './guidebook.js';
 import { thaiCity, CITY_MODELS } from './city.js';
 import { makeCritter, animateCritter } from './critters.js';
 import { makeBaboon, animateMonkey } from './monkey.js';
-import { createUI, createControls, esc, gloom } from './ui.js';
+import { createUI, createControls, esc, gloom, tapTalk, walkText, talkText, clearOfHud } from './ui.js';
 import { portrait } from './portrait.js';
 import { tutor } from './tutor.js';
 import { CASES, DEDUCE, RULES, SHOWDOWN } from './g3cases.js';
@@ -335,7 +335,8 @@ const keysDown = {};
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keysDown[k] = true; if (k === 'e' && !st.lock && near) { e.preventDefault(); near.act(); } if (k === ' ') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keysDown[e.key.toLowerCase()] = false);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-canvas.addEventListener('pointerdown', e => { if (st.lock || document.body.classList.contains('cp-on')) return;   /* 28 Nov: no tap-to-walk while sitting in the booth */ ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) target = p; });
+/* 29 Nov: no more tap-to-walk (joystick on phones, keys on laptops). Tapping the person you stand next to still talks. */
+canvas.addEventListener('pointerdown', e => { if (st.lock || document.body.classList.contains('cp-on')) return; tapTalk(e, camera, near); });
 $('#prompt').onclick = () => near && !st.lock && near.act();
 const PR = 0.42;
 const blocked = (x, z) => {
@@ -421,7 +422,7 @@ function updateGuide(t) {
   if (p.z > 1 || Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.88) {
     let x = p.x, y = p.y; if (p.z > 1) { x = -x; y = -y; }
     const a = Math.atan2(y, x), m = Math.max(Math.abs(x) / 0.72, Math.abs(y) / 0.55);
-    edge.style.display = ''; edge.style.left = ((x / m + 1) / 2 * innerWidth) + 'px'; edge.style.top = ((1 - (y / m + 0.12)) / 2 * innerHeight) + 'px';
+    edge.style.display = ''; { const P = clearOfHud((x / m + 1) / 2 * innerWidth, (1 - (y / m + 0.12)) / 2 * innerHeight); edge.style.left = P[0] + 'px'; edge.style.top = P[1] + 'px'; }
     edge.firstChild.style.transform = `rotate(${-a}rad)`;
   }
 }
@@ -1753,6 +1754,11 @@ async function checkpoint() {
       await pathTo(boss, [[4.4, -14.4], [-1.3, -14.4], [-1.3, -16.9]], 1100); boss.rotation.y = 0.4;   // around the queue and the booth, never through them
       ui.sfx.whoosh(); await tween(400, k => cpStage.boothDoor.position.z = -16.55 + (1 - k) * 0.6);
       await ui.say([{ text: 'ประตูบูธปิดลง เหลือแค่คาปี้ หน้าต่างตรวจ และอินเตอร์คอม' }]);
+      /* 29 Nov: one simple how-to card before the first case */
+      await ui.howTo({ game: 'เกม 3', title: 'ด่านตรวจ: ใครคือตัวปลอม?',
+        goal: 'หน้าตาเหมือนกันเป๊ะ ต้องดูจากสิ่งที่เขียน แล้วหาว่าใครคือตัวปลอม',
+        steps: [['🪪', 'อ่านบัตร A และ B', 'แตะบัตรบนโต๊ะทีละใบ'], ['📁', 'เปิดแฟ้มของเรา', 'ข้อมูลในแฟ้มเชื่อถือได้ ใช้เทียบกับบัตร'], ['🔴', 'ประทับ “ตัวปลอม”', 'แล้วตอบว่าทำไม และแตะ 2 บรรทัดที่ขัดกันเป็นหลักฐาน']],
+        note: 'ไม่ต้องรีบ ไม่มีเวลาจำกัด · Mr. Monkey ช่วยทางอินเตอร์คอมถ้าติด' });
     }
     // ---- reset the desk for this case ----
     booth3.setCase(C.kinds.A, C.kinds.B, C.name);
@@ -2011,7 +2017,7 @@ function startExplore() {
   ui.sfx.music('scheme_bunny', { vol: 0.22 });   /* 28 Nov: the city at night, Bunnelius is out there */
   document.body.classList.add('noir');
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
-  ui.toast('เดินไปที่จุด 🔍 แล้วกดปุ่มสืบ', 3500);
+  ui.toast(`เดินไปที่จุด 🔍 แล้วกดปุ่มสืบ<br><small>${walkText()}</small>`, 4500);
 }
 try { ui.quest.face = bossImg('worried'); } catch (e) { }
 guideButton(ui, () => st.lock);

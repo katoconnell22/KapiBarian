@@ -552,3 +552,37 @@ Played every scene with bots on phone (750x312) and laptop, Thai and English, al
 * Tracks are in `game/assets/music/` (mono 80 kbps). `sfx.js` has `music(name)` (loops, cross-fades, the built-in tune goes quiet) and `sting(name)` (one-off, dips the track). Use them as `ui.sfx.music('village')`, `ui.sfx.music(null)`, `ui.sfx.sting('defeat')`.
 * Where each plays: menu loading · office (s1) opening · bus ride bus · Game 1 village, bank inside the bank, ending celebration · Game 2 office opening, suit-up suit (from 0:03), out of the window flying, city = built-in tune, dive phone_dive then inside_the_phone, boss's last turn critical_attack, losing a fight defeat, finale celebration, hack livestream · Game 3 LIVE takeover livestream, clones clone, checkpoint rain (75 s loop cut from the livestream), booth inside_the_booth, tiny Bunnelius on the TV shrinking, report celebration · Game 4 present/office rain, flashback flashback, pier village, BUNNY FIX scheme_bunny, arrest + report celebration, snow leopard livestream.
 * No city track was given, so the city keeps the game's own light tune. Add `assets/music/city.mp3` and call `ui.sfx.music('city')` in startExplore() of g2.js and g3.js to use one.
+
+## 29 Nov: playtest iteration (HANDOFF_ITERATION.md)
+Everything in "Must do" 1 to 7 is built, plus three extra asks from Kat: a full Thai/English pass, a simple how-to card at the start of every game, and a much shorter mission email. Not done: "Ask Kat first" (mission locks) and "Nice to have".
+
+**Controls (`ui.js`)**
+* Input mode: `body.in-touch` (phones, tablets) or `body.in-keys` (laptops). It starts from `matchMedia('(pointer: coarse)')` and then follows what the player uses: a finger on the screen switches to touch, a WASD or arrow key switches to keys. `INPUT`, `setInput()`, `walkText()`, `talkText()` are exported.
+* Touch: joystick (bigger invisible hit area) + a big talk button (💬 + label, 108 px, 92 px on short phones). Laptop: no joystick or jump button, a small key legend bottom left (`#keyhelp`), the talk button shows "E".
+* Tap-to-walk is gone in s1, s2, g2, g3. Tapping the person or door you stand next to still talks (`tapTalk()`).
+* "Buttons sometimes don't work": the talk and jump buttons fire on `pointerdown`, and a second finger's tap (while the thumb holds the joystick) is turned into a click when the browser drops it (global fallback at the top of `ui.js`). The joystick lets go when a dialogue opens.
+* The orange off-screen arrow no longer sits on the mission card, HUD or mini map (`clearOfHud()`).
+
+**How-to cards:** `ui.howTo({ game, title, goal, steps: [[icon, bold, small]], note, walk })`. `walk: true` adds the move/talk row for this device. Shown in s1 before the first walk, Game 1 after the arrival (and on replays), Game 2 after the intro (and `?skip=1`), Game 3 when Kapi first sits in the booth, Game 4 before the first note. Settings has a "📖 วิธีเล่น" button that opens the last card again.
+
+**Scene 1:** the laptop email is 3 lines (ที่ไหน / เกิดอะไร / งานของเรา) with no news clipping. The goal question still points at the "งานของเรา" line.
+
+**Game 1 (`s2.js`, `g1gen.js`, `data.js`)**
+* `HEARTS = 5` (was 4), first miss on a question still free. Hearts now show on the quest card (they were hidden, so players lost them without noticing).
+* Quest card says "หาคำที่ตรงกันทุกคำ ไม่ใช่แค่ความหมายคล้าย"; the how-to card has a ✅/❌ example of exact words vs similar meaning.
+* Mini map (`MM()`, `#mmap`, top right): village, lake, bank, Manao's house, Kapi's arrow and each villager's face (pulsing orange = not heard yet, tick = heard). People inside buildings are drawn at the door.
+* B4 now reads “ถ้าไม่แน่ใจ ... อย่าโทรกลับเบอร์ที่โทรเข้ามา” (two anchors; it was too easy to mix up with B3 "เบอร์ที่โทรมา").
+* R1-x are generated replay questions (the id is just the position). About 1 in 10 had no word unique to the answer (e.g. "บนเว็บไซต์ทางการ" vs Bingsu's "ไม่ใช่เว็บไซต์ทางการ", only "บน" differs). The generator now requires at least one word nobody else says.
+* Bug fixed on the way: with 5 hearts the old hidden score line threw `RangeError` and the question card never drew (so the Q1 tutorial chips were missing).
+
+**Game 2 phone battle (`phonebattle.js`):** step dots ①②③ in the info panel + a yellow "ขั้น n/3" badge on the question line; on the whole first floor (after Kapi's worked example) a non-blocking spotlight lights what to use next and the radio says the step once. Checked at 750x400.
+
+**Dialogue:** "◀ ย้อน" next to Auto steps back one line (Backspace on a keyboard). Only within the current conversation.
+
+**End screens:** `starReveal()` in `reportbook.js` shows 1 to 3 big stars (same `starsFor()` rule) before the report book opens, for all four games.
+
+**Tracking:** Game 1 sends `misses` as a number (`wrong_who` keeps the names) and `level` in `scene_end` (1 easy card = most help, 3 hard). `Code.gs` turns any misses value into a number and reads `class` from either place. The class code is saved by `boot.js` on every page, so `index.html?class=M1-3` now survives the move to the next page (it used to be lost, which is why the column was empty). Kat must paste `Code.gs` and deploy a new version (tracking/README.md).
+
+**Translations:** ~90 new English lines. A static scan plus bots that played every scene (phone and laptop, Thai and English, right answers, mistakes and losing) found: the step labels in the battle info panel, B2 hints, the November calendar, two battle lines that kept Thai words, attribute text (alt/aria/title) inside new content (fixed in `i18n.js`), and two English names for the village ("Bueng Kapi" → "Kapi Lake" everywhere). Generated replays and the vocab popups stay Thai-only by design. `g4.js` still has dead code (pages p1 to p3, `toTheTree`, `toTheMarket`, `theCall`) that is not translated because it never runs. Also fixed: `?lang=en` / `?lang=th` on a link now really sets the language (it was in the setup notes but not built), "Grandma Op/Tao" vs "Grandma Frog/Turtle" now use one name each, and the report card titles "AI รอบ n" in Game 4.
+
+**Test kit:** `tools/playtest_bots/` (README inside): `drive.py` + `bot.js` autoplay every scene and list untranslated text, `scan_i18n.mjs` is the static scan, `add_i18n.py` adds English lines from a JSON file. Last full runs: 0 missing English lines and 0 page errors in all 7 pages.

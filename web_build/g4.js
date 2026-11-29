@@ -1032,7 +1032,7 @@ $('#loading').addEventListener('click', async () => {
   log('start', { level: LEVEL, support });
   if (!J) { await present(); await flashback(); await after(); }
   partEnd('note');
-  if (!J || J === 'gp') { night(false); placeOnly(); await ui.wipeOut(); await readPage(PAGES.gp); await ui.wipeIn(); await toThePier(); }
+  if (!J || J === 'gp') { night(false); placeOnly(); await ui.wipeOut(); await howToG4(); await readPage(PAGES.gp); await ui.wipeIn(); await toThePier(); }
   if (J === 'pier') { await ui.wipeIn(); await toThePier(); }   /* dev jump: straight to Grandpa Moji's pier */
   partEnd('ai');
   if (!J || J === 'gp' || J === 'pier' || J === 'ai') { night(true, false); placeOnly(); await ui.wipeOut(); for (let i = 0; i < ROUNDS.length; i++) await aiRound(ROUNDS[i], i); await ui.wipeIn(); }
@@ -1043,4 +1043,11 @@ $('#loading').addEventListener('click', async () => {
   partEnd('report');
   await showReport();
 });
+/* 29 Nov: one simple how-to card before the first task of the game */
+function howToG4() {
+  return ui.howTo({ game: 'เกม 4', title: 'ไดอารี่ของบันนีเลียส',
+    goal: 'อ่านให้รู้ความหมายที่แท้จริง และอย่าเชื่อ AI ที่สรุปผิด',
+    steps: [['📝', 'อ่านโน้ตหรือไดอารี่ให้ครบทุกบรรทัด', 'ทุกบรรทัดอาจเป็นเบาะแส'], ['📍', 'ตอบคำถาม แล้วแตะ 2 บรรทัดที่เป็นหลักฐาน', 'คำตอบต้องมีบรรทัดในข้อความรองรับ'], ['🤖', 'เทียบสิ่งที่ AI บอกกับต้นฉบับ', 'AI ชอบตัดหรือเปลี่ยนความหมาย ต้นฉบับคือของจริง']],
+    note: 'ตอบผิดได้ ไม่เป็นไร Mr. Monkey จะบอกใบ้ทางวิทยุ' });
+}
 window.__g4 = { scene, camera, bun, boss, kapi, evil };

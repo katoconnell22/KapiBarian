@@ -4,7 +4,7 @@ import { makeCityBus } from './busmodel.js';
 import * as THREE from 'three';
 import { PAL, preload, loadCapy, place, makeCapy, animateCapy, hat, skyAndClouds, path, steam, signBoard, colliders, animated, gradTex, shophouses, streetWires, lanterns } from './world.js';
 import { makeCritter, animateCritter } from './critters.js';
-import { createUI, createControls, esc, gloom, bookHTML } from './ui.js';
+import { createUI, createControls, esc, gloom, bookHTML, tapTalk, walkText, talkText, INPUT, clearOfHud } from './ui.js';
 import { portrait } from './portrait.js';
 import { tutor } from './tutor.js';
 import { gloss } from './vocab.js';
@@ -442,6 +442,8 @@ const NPC = {
   bingsu: { name: 'น้องบิงซู', color: '#3E9C92', at: [7.6, 0.8], ry: 0, pitch: 1.5, role: 'นักเรียน ม.3' },
   barami: { name: 'พี่บารมี', color: '#2F6F8F', at: [IN.x, IN.z - 2.2], ry: 0, pitch: 0.85, role: 'พนักงานธนาคาร' },
 };
+/* 29 Nov playtest: 5 hearts (was 4); the first miss on each question is still free */
+const HEARTS = 5; st.hearts = HEARTS;
 const IDS = ['manao', 'bingsu', 'barami'];   // 2026-11-27: ปู่โมจิ removed, the player finds 3 people
 for (const [id, n] of Object.entries(NPC)) {
   const c = makeCapy(LOOK[id]); DRESS[id](c);
@@ -598,7 +600,8 @@ const keysDown = {};
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keysDown[k] = true; if (k === 'e' && !st.lock && near) { e.preventDefault(); near.act(); } if (k === ' ') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keysDown[e.key.toLowerCase()] = false);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-canvas.addEventListener('pointerdown', e => { if (st.lock) return; ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) target = p; });
+/* 29 Nov: no more tap-to-walk (joystick on phones, keys on laptops). Tapping the person you stand next to still talks. */
+canvas.addEventListener('pointerdown', e => { if (st.lock) return; tapTalk(e, camera, near); });
 $('#prompt').onclick = () => near && !st.lock && near.act();
 const PR = 0.42;
 const blocked = (x, z) => {
@@ -685,10 +688,42 @@ function updateGuide(t) {
   if (p.z > 1 || Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.88) {
     let x = p.x, y = p.y; if (p.z > 1) { x = -x; y = -y; }
     const a = Math.atan2(y, x), m = Math.max(Math.abs(x) / 0.72, Math.abs(y) / 0.55);
-    edge.style.display = ''; edge.style.left = ((x / m + 1) / 2 * innerWidth) + 'px'; edge.style.top = ((1 - (y / m + 0.12)) / 2 * innerHeight) + 'px';
+    edge.style.display = ''; { const P = clearOfHud((x / m + 1) / 2 * innerWidth, (1 - (y / m + 0.12)) / 2 * innerHeight); edge.style.left = P[0] + 'px'; edge.style.top = P[1] + 'px'; }
     edge.firstChild.style.transform = `rotate(${-a}rad)`;
   }
 }
+
+// ---------- mini map (29 Nov playtest: players got lost finding the villagers) ----------
+// A small map in the top-right corner: the village, the lake, the bank and Mama Manao's house, Kapi as an arrow,
+// and each villager's face. While exploring, the ones not heard yet pulse orange; heard ones get a tick.
+// People who are inside a building are drawn at its door.
+const MM = (() => {
+  const W = 52, H = 46, X0 = -26, Z0 = -24, u = x => (x - X0) / W * 100, v = z => (z - Z0) / H * 100;
+  const el = document.createElement('div'); el.id = 'mmap'; el.className = 'hidden';
+  const ell = (x, z, rx, rz, c) => `<ellipse cx="${u(x)}" cy="${v(z)}" rx="${rx / W * 100}" ry="${rz / H * 100}" fill="${c}"/>`;
+  const rect = (x, z, w, d, c) => `<rect x="${u(x - w / 2)}" y="${v(z - d / 2)}" width="${w / W * 100}" height="${d / H * 100}" rx="2" fill="${c}"/>`;
+  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${ell(0, -1.6, 25.2, 23, '#BFE3A0')}${ell(LAKE.x, LAKE.z, LAKE.rx, LAKE.rz, '#7FC6E4')}${rect(BANK.x, BANK.z, BANK.w, BANK.d, '#2F6F8F')}${rect(MDOOR[0] - 1.6, MDOOR[1] - 1.8, 4.2, 3.4, '#C98A55')}${ell(0.6, 4.2, 2.2, 1.8, '#FFFFFF')}${rect(GX, GZ + 1.2, 4, 1.2, '#D9603B')}</svg><b class="mm-t">แผนที่</b>`;
+  const where = id => id === 'barami' ? { x: BANK.door[0], z: BANK.door[1] } : id === 'manao' ? { x: MDOOR[0], z: MDOOR[1] } : NPC[id].obj.position;
+  const faces = ['yuzu', ...IDS].map(id => { const f = document.createElement('i'); f.className = 'mm-f'; f.dataset.id = id; f.innerHTML = `<img src="${NPC[id].img('happy')}" alt=""><s></s>`; f.style.setProperty('--c', NPC[id].color); el.appendChild(f); return f; });
+  const me = document.createElement('i'); me.className = 'mm-me'; el.appendChild(me);
+  document.body.appendChild(el);
+  let last = '';
+  return function update() {
+    const on = ['explore', 'question', 'board', 'return'].includes(st.phase) && !document.body.classList.contains('vn-open') && !document.body.classList.contains('talking');
+    el.classList.toggle('hidden', !on); if (!on) return;
+    const q = QS[st.qi];
+    faces.forEach(f => { const id = f.dataset.id, p = where(id);
+      let cls = 'mm-f';
+      if (st.phase === 'explore') cls += id === 'yuzu' ? (st.read.size >= IDS.length ? ' go' : '') : st.read.has(id) ? ' done' : ' go';
+      else if (st.phase === 'return' || st.phase === 'board') cls += id === 'yuzu' ? ' go' : '';
+      else if (st.phase === 'question' && st.hint >= 3 && q && q.answers.some(a => a[0] === id)) cls += ' go';
+      if (f.className !== cls) f.className = cls;
+      f.style.left = u(p.x) + '%'; f.style.top = v(p.z) + '%'; });
+    const P = st.inside ? (st.inside === 'bank' ? { x: BANK.door[0], z: BANK.door[1] } : { x: MDOOR[0], z: MDOOR[1] }) : player.position;
+    const k = `${u(P.x).toFixed(1)},${v(P.z).toFixed(1)},${player.rotation.y.toFixed(2)}`;
+    if (k !== last) { last = k; me.style.left = u(P.x) + '%'; me.style.top = v(P.z) + '%'; me.style.transform = `translate(-50%,-50%) rotate(${Math.PI - player.rotation.y}rad)`; }
+  };
+})();
 
 // ---------- loop ----------
 const clock = new THREE.Clock(); const cheer = { on: false };
@@ -711,7 +746,7 @@ const clock = new THREE.Clock(); const cheer = { on: false };
   AMB.forEach(a => { animateCritter(a.obj, dt, t); const d = Math.hypot(player.position.x - a.obj.position.x, player.position.z - a.obj.position.z); const want = d < 3 ? Math.atan2(player.position.x - a.obj.position.x, player.position.z - a.obj.position.z) : a.ry0; let dd = want - a.obj.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); a.obj.rotation.y += dd * Math.min(1, dt * 4); a.obj.position.y = (a.y || 0) + (cheer.on ? Math.abs(Math.sin(t * 6 + a.at[0])) * 0.3 : 0); ambAct(a, t, dt, d < 3); });
   animated.forEach(f => f(t, dt));
   if (bus.userData.drive) bus.userData.drive(dt);
-  sky.update(t, camT); updateCam(dt); updateGuide(t); renderer.render(scene, camera); project();
+  sky.update(t, camT); updateCam(dt); updateGuide(t); MM(); renderer.render(scene, camera); project();
   requestAnimationFrame(loop);
 })();
 
@@ -733,6 +768,7 @@ function useGenerated(seed = Date.now()) {
 try { if (LANG !== 'en' && JSON.parse(localStorage.getItem('kapi_progress') || '{}').g1 && !Q.has('authored')) useGenerated(); } catch (e) { }
 
 // ---------- HUD ----------
+const heartsHTML = () => `<div class="hrts" title="ก่อนมิจฉาชีพโทรกลับ">${'❤️'.repeat(Math.max(0, st.hearts))}${'🤍'.repeat(Math.max(0, HEARTS - Math.max(0, st.hearts)))}</div>`;
 const TAGC = { 'เหตุการณ์': 't-event', 'ข้อมูลสำคัญ': 't-key', 'ความคิดเห็น': 't-opinion', 'คำแนะนำ': 't-advice' };
 function askHTML(q, underline) {
   // quoted phrases become tappable chips ("หั่นคำถาม")
@@ -741,14 +777,14 @@ function askHTML(q, underline) {
 }
 function hud() {
   const sc = $('#score'); sc.classList.add('hidden');   /* 28 Nov: the yuzu counter is gone (it did not mean anything to players) */
-  if (0) sc.classList.toggle('hidden', !['explore', 'question', 'board', 'between', 'end'].includes(st.phase)); sc.innerHTML = `<span class="yz"></span>ส้มยูซุ <b>${st.yuzu}</b>` + (['question', 'board'].includes(st.phase) ? `<span class="hrt" title="ก่อนมิจฉาชีพโทรกลับ">${'❤️'.repeat(Math.max(0, st.hearts))}${'🤍'.repeat(4 - Math.max(0, st.hearts))}</span>` : '');
+  if (0) sc.classList.toggle('hidden', !['explore', 'question', 'board', 'between', 'end'].includes(st.phase)); sc.innerHTML = `<span class="yz"></span>ส้มยูซุ <b>${st.yuzu}</b>` + (['question', 'board'].includes(st.phase) ? `<span class="hrt" title="ก่อนมิจฉาชีพโทรกลับ">${'❤️'.repeat(Math.max(0, st.hearts))}${'🤍'.repeat(Math.max(0, HEARTS - Math.max(0, st.hearts)))}</span>` : '');
   if (st.phase === 'explore') {
     const n = st.read.size;
     ui.quest(`ฟังให้ครบ`, n < IDS.length ? `เดินไปฟังว่าแต่ละคนพูดอะไร (<b>${n}/${IDS.length}</b>)<div class="dots">${IDS.map(id => `<span class="${st.read.has(id) ? 'on' : ''}">${NPC[id].name}</span>`).join('')}</div>` : 'ฟังครบแล้ว! กลับไปหา<b>ยายยูซุ</b>ที่บ่อน้ำร้อน');
   } else if (st.phase === 'question') {
     const q = QS[st.qi];
     const pickRow = q.pick ? `<div class="picks">เลือกแล้ว: ${[...st.picks].map(id => `<b>${NPC[id].name}</b>`).join(', ') || '-'} (${st.picks.size}/${q.pick}) ${st.picks.size === q.pick ? '<button class="green" id="submitPicks">ส่งคำตอบ</button>' : ''}</div>` : '';
-    ui.quest(`ยายถาม ข้อ ${st.qi + 1}/${R1N}`, `${askHTML(q, st.hint >= 2)}${pickRow}${st.hint >= 2 ? `<div class="tip">คำใบ้: ${esc(q.h2)}</div>` : ''}`);
+    ui.quest(`ยายถาม ข้อ ${st.qi + 1}/${R1N}`, `${askHTML(q, st.hint >= 2)}${pickRow}${st.hint >= 2 ? `<div class="tip">คำใบ้: ${esc(q.h2)}</div>` : ''}<div class="exact">หาคำที่ตรงกันทุกคำ ไม่ใช่แค่ความหมายคล้าย</div>${heartsHTML()}`);
     $('#quest').classList.add('wide');
     $('#quest').querySelectorAll('.qp').forEach(el => el.onclick = e => { e.stopPropagation(); const p = el.dataset.p; if (st.tapped.has(p)) st.tapped.delete(p); else { st.tapped.add(p); ui.sfx.pop(); } el.classList.toggle('on', st.tapped.has(p)); if (q.tutorial && st.tapped.size) tutorial(2); });
     const sb = $('#submitPicks'); if (sb) sb.onclick = e => { e.stopPropagation(); submitPicks(); };
@@ -756,7 +792,7 @@ function hud() {
     ui.quest('กลับไปหายายยูซุ', 'ได้ข้อมูลครบแล้ว! กลับไปหา<b>ยายยูซุ</b>ที่บ่อน้ำร้อน เพื่อกรอกใบแจ้งเหตุด้วยกัน');
   } else if (st.phase === 'board') {
     const done = BQ().filter(q => st.board.done[q.id]).length;
-    ui.quest('กรอกใบแจ้งเหตุกับยาย', `จับคู่ประโยคกับคนที่พูด <b>${done}/${BQ().length}</b><div class="picks"><button class="green" id="openBoard">📋 เปิดการ์ด</button></div><div class="tip">ลืมว่าใครพูดอะไร? เดินไปฟังซ้ำได้เลย</div>`);
+    ui.quest('กรอกใบแจ้งเหตุกับยาย', `จับคู่ประโยคกับคนที่พูด <b>${done}/${BQ().length}</b><div class="exact">หาคำที่ตรงกันทุกคำ ไม่ใช่แค่ความหมายคล้าย</div>${heartsHTML()}<div class="picks"><button class="green" id="openBoard">📋 เปิดการ์ด</button></div><div class="tip">ลืมว่าใครพูดอะไร? เดินไปฟังซ้ำได้เลย</div>`);
     const ob = $('#openBoard'); if (ob) ob.onclick = e => { e.stopPropagation(); openBoard(); };
   } else { ui.quest(null); }
   if (st.phase !== 'question') $('#quest').classList.remove('wide');
@@ -845,7 +881,7 @@ async function talk(id) {
 
 // ---------- questions ----------
 async function startQuestions(board = false) {
-  st.hearts = 4;
+  st.hearts = HEARTS;
   if (board) {
     const lv = reportLevel(), n = { hard: 5, mid: 4, easy: 3 }[lv];
     const why = { hard: 'หลานหาข้อมูลเก่งมาก ยายเลยขอให้ช่วยกรอกครบทั้ง 5 ช่องเลย!', mid: 'หลานหาข้อมูลได้ดี ยายขอให้ช่วยกรอก 4 ช่องนะ', easy: 'ยายเลือกมาแค่ 3 ช่องที่สำคัญที่สุดก่อน ค่อย ๆ ทำไปด้วยกันนะหลาน' }[lv];
@@ -920,7 +956,7 @@ async function submitBoard() {
 }
 async function boardWin() {
   const B = st.board, qs = BQ(); st.lock = true;
-  qs.forEach(q => { const r = { q: q.id, round: 2, gen: q.gen ? 1 : 0, mode: 'board', first_try: B.tries[q.id] === 1 ? 1 : 0, attempts: B.tries[q.id], hints: B.subs >= HINT_AT[B.lvl] && B.tries[q.id] > 1 ? 2 : 0, time_s: Math.round((performance.now() - B.t0) / 100) / 10 }; st.results.push(r); log('q_done', r); });
+  qs.forEach(q => { const r = { q: q.id, round: 2, gen: q.gen ? 1 : 0, mode: 'board', first_try: B.tries[q.id] === 1 ? 1 : 0, attempts: B.tries[q.id], misses: B.tries[q.id] - 1, hints: B.subs >= HINT_AT[B.lvl] && B.tries[q.id] > 1 ? 2 : 0, time_s: Math.round((performance.now() - B.t0) / 100) / 10 }; st.results.push(r); log('q_done', r); });
   const firsts = qs.filter(q => B.tries[q.id] === 1).length, gain = firsts * 3 + (qs.length - firsts);
   st.yuzu += gain; ui.sfx.good(); hud();
   const sp = SPEECH.R1;
@@ -939,7 +975,7 @@ function beginQ() {
   else ui.toast(`<b class="disp">ยายถาม ข้อ ${st.qi + 1}</b><br>${esc(q.ask)}`, 4500);
 }
 function recordQ(q) {
-  const r = { q: q.id, round: q.round, gen: q.gen ? 1 : 0, phrase: q.gen ? q.phrases[0] : undefined, first_try: st.attempts === 0 ? 1 : 0, attempts: st.attempts + 1, hints: st.hint, time_s: Math.round((performance.now() - st.qStart) / 100) / 10, tapped: st.tapped.size, chunk_used: st.chunkUsed ? 1 : 0, wrong: st.wrongs.join('|') };
+  const r = { q: q.id, round: q.round, gen: q.gen ? 1 : 0, phrase: q.gen ? q.phrases[0] : undefined, first_try: st.attempts === 0 ? 1 : 0, attempts: st.attempts + 1, hints: st.hint, time_s: Math.round((performance.now() - st.qStart) / 100) / 10, tapped: st.tapped.size, chunk_used: st.chunkUsed ? 1 : 0, misses: st.attempts, wrong_who: st.wrongs.join('|') };   /* 29 Nov: misses is a number (the sheet showed junk like "barami0") */
   st.results.push(r); log('q_done', r);
 }
 function choose(id) {
@@ -1028,7 +1064,7 @@ async function loseRound() {
   st.results = st.results.filter(r => r.round !== st.round);
   if (LANG !== 'en') useGenerated();
   const wasBoard = st.phase === 'board'; if (wasBoard) st.board.lvlFixed = st.board.lvl;
-  st.hearts = 4; st.qi = wasBoard ? R1N : 0; st.lock = false; ctl.show(true);
+  st.hearts = HEARTS; st.qi = wasBoard ? R1N : 0; st.lock = false; ctl.show(true);
   await ui.wipeOut(); hud(); if (wasBoard) startBoard(); else beginQ();
 }
 async function backToYuzu() {
@@ -1076,7 +1112,7 @@ async function showReport() {
   const part = rd => { const x = st.results.filter(r => r.round === rd); return x.length ? x.filter(r => r.first_try).length / x.length : 0; };
   const ratio = Math.min(st.results.length ? ft / st.results.length : 0, st.lost ? 0.49 : 1), prev = prevRatio('g1'); saveRatio('g1', ratio);
   const grow = growthHTML({ label: ['ตอนฟังพยาน', 'ตอนเขียนใบแจ้งเหตุ'], from: part(1), to: part(2), ratio, prev });
-  log('scene_end', { first_try: ft, yuzu: st.yuzu, hints, cards: st.cards.length }); saveLog(); saveProgress(['s2', 'g1']);
+  log('scene_end', { first_try: ft, yuzu: st.yuzu, hints, cards: st.cards.length, level: ({ easy: 1, mid: 2, hard: 3 })[(st.board && st.board.lvl) || reportLevel()], board: (st.board && st.board.lvl) || reportLevel(), lost: st.lost || 0 });   /* 29 Nov: help_level for the sheet (1 = most help, like the other games) */ saveLog(); saveProgress(['s2', 'g1']);
   /* 28 Nov: the report book replaces the report modal. One card per question: who said it is the right answer. */
   const items = st.results.map(r => { const q = QS.find(x => x.id === r.q) || {}; const who = [...new Set((q.answers || []).map(([id]) => NPC[id] && NPC[id].name).filter(Boolean))].join(' และ ');
     return { ic: r.round === 2 ? '📝' : '👂', t: (r.round === 2 ? 'ใบแจ้งเหตุ ' : 'ฟังพยาน ') + (st.results.filter(x => x.round === r.round).indexOf(r) + 1), m: r.first_try ? 'ok' : 'retry',
@@ -1153,7 +1189,7 @@ async function arrival() {
   camShot = null;
   moveNPC('yuzu', NPC.yuzu.at[0], NPC.yuzu.at[1]); NPC.yuzu.obj.rotation.y = NPC.yuzu.ry0;
   saveProgress(['s2']); log('arrive_done');
-  await ui.modal(`<h2>ภารกิจ: กรอกใบแจ้งเหตุ</h2><div class="steps"><div><b>👂 ฟัง</b>ทุกคนให้ครบ 3 คน</div><div><b>👵 ยายถาม</b>ที่บ่อน้ำร้อน</div><div><b>🔎 หา</b>คนที่พูดคำนั้นตรงทุกคำ</div></div><p class="sub">ตอบผิดไม่เป็นไร คนที่ถูกถามจะช่วยบอกใบ้ แล้วลองใหม่ได้เลย</p>`, [{ t: 'เริ่มภารกิจ!', c: 'green' }]);
+  await howToG1();
   startExplore();
 }
 let playerWalk = null;
@@ -1164,14 +1200,24 @@ animated.push((t, dt) => {
   if (d < 0.08) { const r = playerWalk.walkDone; playerWalk = null; animateCapy(player, dt, false, t); r(); return; }
   const s = Math.min(d, playerWalk.speed * dt); p.x += dx / d * s; p.z += dz / d * s; player.rotation.y = Math.atan2(dx, dz); animateCapy(player, dt, true, t);
 });
+/* 29 Nov: one simple how-to card (playtest: a player thought "similar meaning" was enough, so the exact-words rule is spelled out) */
+function howToG1() {
+  return ui.howTo({ game: 'เกม 1', title: 'กรอกใบแจ้งเหตุให้ยายยูซุ', walk: true,
+    goal: 'หาว่าใครพูดประโยคที่ยายถาม โดยคำต้องตรงกันทุกคำ',
+    steps: [['👂', `ฟังให้ครบ ${IDS.length} คนก่อน`, 'ตามลูกศรสีส้ม หรือดูรูปหน้าบนแผนที่มุมขวาบน'],
+      ['🔎', 'ยายถาม แล้วไปหาคนที่พูดคำนั้น', 'คำต้องตรงกันทุกคำ ไม่ใช่แค่ความหมายคล้ายกัน'],
+      ['✅', 'ตัวอย่าง: ยายถาม “โอนเงินก่อน”', '✅ “...ต้อง<mark>โอนเงินก่อน</mark>นะ...” ตรงทุกคำ · ❌ “...จ่ายเงินก่อน...” ความหมายคล้าย แต่คำไม่ตรง']],
+    note: `❤️ มีหัวใจ ${HEARTS} ดวง · ตอบผิดครั้งแรกของแต่ละข้อไม่เสียหัวใจ ได้คำใบ้แทน` });
+}
 function startExplore() {
   st.phase = 'explore'; st.lock = false; ctl.show(true); $('#hud-tr').classList.remove('hidden'); hud();
-  ui.toast('ตามลูกศรไปฟังทุกคน ใช้จอยสติ๊กซ้ายล่าง หรือแตะพื้นเพื่อเดิน', 5000);
+  ui.toast(`ตามลูกศรสีส้มไปฟังทุกคน<br><small>${walkText()}</small>`, 5000);
 }
 async function quickStart() {
   st.phase = 'arrive'; player.position.set(1.4, 0, 9.0); player.rotation.y = Math.PI;
   await ui.wipeOut();
   await ui.say([{ who: 'yuzu', text: `กลับมาแล้วเหรอหลาน${st.name} ไปฟังทุกคนให้ครบ แล้วมาหายายที่บ่อน้ำร้อนนะ`, mood: 'happy', cam: 'yuzu' }]);
+  await howToG1();
   startExplore();
 }
 try { ui.quest.face = NPC.yuzu.img('happy'); } catch (e) { }
@@ -1188,8 +1234,8 @@ async function devJump(j) {
   st.phase = 'arrive'; player.position.set(1.4, 0, 9.0); player.rotation.y = Math.PI;
   await ui.wipeOut(); startExplore();
   const m = /^q(\d)$/.exec(j);
-  if (m) { const i = +m[1] - 1; st.read = new Set(IDS); IDS.forEach(id => st.readEver[1].add(id)); if (i >= R1N) { st.hearts = 4; return startBoard(); } st.qi = i; beginQ(); return; }
-  if (j === 'board') { st.read = new Set(IDS); IDS.forEach(id => st.readEver[1].add(id)); st.hearts = 4; return startBoard(); }
+  if (m) { const i = +m[1] - 1; st.read = new Set(IDS); IDS.forEach(id => st.readEver[1].add(id)); if (i >= R1N) { st.hearts = HEARTS; return startBoard(); } st.qi = i; beginQ(); return; }
+  if (j === 'board') { st.read = new Set(IDS); IDS.forEach(id => st.readEver[1].add(id)); st.hearts = HEARTS; return startBoard(); }
   IDS.forEach(id => { st.readEver[1].add(id); st.readEver[2].add(id); });
   if (j === 'round2') { st.qi = 3; return backToYuzu(); }
   if (j === 'ending') return ending();

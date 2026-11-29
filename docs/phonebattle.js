@@ -68,7 +68,9 @@ export function createPhoneBattle(o) {
   const clearFx = () => { const f = $('#pbFx'); f.classList.add('clear'); root.dataset.act = ''; setTimeout(() => { if (root) f.className = 'pb-fx'; }, 700); };
   const STEPS = ['ดูว่าไวรัสทำอะไร', 'เลือกท่าที่แก้ได้', 'อ่านแชทแล้วตอบ'];
   const info = html => { const i = $('#pbInfo'); if (i) i.innerHTML = html; };
-  const stepOn = n => { info(`<small>ขั้น ${n + 1}/3</small><b>${STEPS[n]}</b>${n === 2 && root.dataset.skill ? `<span>${root.dataset.skill}</span>` : ''}`); const r = $('#pbSteps'); if (r) r.dataset.step = n; const t = $('#pbTurn'); if (t) t.classList.toggle('compact', n > 0); };
+  /* 29 Nov playtest ("confused in the phone battle"): the 3 steps are big and always visible: dots in the info panel + a badge on the question line */
+  let stepN = 0;
+  const stepOn = n => { stepN = n; info(`<div class="stp">${[0, 1, 2].map(i => `<i class="${i < n ? 'd' : i === n ? 'on' : ''}">${i + 1}</i>`).join('')}</div><small>ขั้น ${n + 1}/3</small><b>${STEPS[n]}</b>${n === 2 && root.dataset.skill ? `<span>${root.dataset.skill}</span>` : ''}`); const r = $('#pbSteps'); if (r) r.dataset.step = n; const t = $('#pbTurn'); if (t) t.classList.toggle('compact', n > 0); };
   const radio = t => { const r = $('#pbRadio'); r.querySelector('p').textContent = t; r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
     /* 28 Nov: the chat sits above Mr. Monkey's box however tall his line is (a long line used to cover the last messages) */
     if (!r.dataset.ro && window.ResizeObserver) { r.dataset.ro = 1; new ResizeObserver(() => { if (root) root.style.setProperty('--rh', Math.max(96, r.offsetHeight) + 'px'); }).observe(r); }
@@ -76,7 +78,7 @@ export function createPhoneBattle(o) {
 
   // ---- tutorial spotlight: dim everything except the thing to press and the radio message, with a pulsing ring + arrow ----
   let spotOn = null;
-  function spot(targets, arrowAt, onTap) {
+  function spot(targets, arrowAt, onTap, opt = {}) {
     spotOff();
     const ov = document.createElement('div'); ov.className = 'pb-spot';
     const mid = 'pbSpotM' + Date.now();
@@ -92,7 +94,7 @@ export function createPhoneBattle(o) {
       if (holes.innerHTML !== d) holes.innerHTML = d;
       const a = get(arrowAt);
       if (a && a.isConnected) { const r = a.getBoundingClientRect(); ring.style.cssText = `left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px`;
-        const up = r.top < 70; arw.textContent = up ? '👆' : '👇'; arw.style.cssText = `left:${r.left + r.width / 2}px;top:${up ? r.bottom + 6 : r.top - 40}px`; ring.hidden = arw.hidden = false; }
+        const up = r.top < 70; arw.textContent = up ? '👆' : '👇'; arw.style.cssText = `left:${r.left + r.width / 2}px;top:${up ? r.bottom + 6 : r.top - 40}px`; ring.hidden = false; arw.hidden = !!opt.noArrow; }
       else ring.hidden = arw.hidden = true;
       requestAnimationFrame(tick);
     };
@@ -105,7 +107,7 @@ export function createPhoneBattle(o) {
   }
   const spotTap = (targets, arrowAt) => new Promise(res => spot(targets, arrowAt, res));
   function spotOff() { root && root.querySelectorAll('#pbRadio .tapc').forEach(c => c.remove()); if (spotOn) { spotOn.st.on = false; spotOn.ov.remove(); spotOn = null; } }
-  const q = t => { $('#pbQ').innerHTML = t ? `<span>${t}</span>` : ''; };
+  const q = t => { $('#pbQ').innerHTML = t ? `<span>${stepN ? `<em class="stepb">ขั้น ${stepN + 1}/3</em>` : ''}${t}</span>` : ''; };
   const bars = (vhp, trust) => {
     if (vhp !== undefined) $('#pbVhp').style.width = Math.max(0, vhp) + '%';
     $('#pbHp').style.width = Math.max(0, S.hp) + '%'; $('#pbHpN').textContent = `${Math.max(0, S.hp)}/100`;
@@ -293,7 +295,10 @@ export function createPhoneBattle(o) {
   // one turn: intent → skill → use it. Resolves { first_try, wrong } or 'lost'
   function turn(F, T, k, st) {
     return new Promise(res => {
-      const tut = () => o.demo && F === FLOORS[0] && k === 1 && !r.done_tut;
+      /* 29 Nov: the spotlight stays on for the whole first floor (not only Kapi's worked example): it dims the rest and rings what to press next. It never blocks a tap. */
+      const guide = () => o.demo && F === FLOORS[0] && !r.demo;
+      const told = {};
+      const guideStep = (key, targets, arrowAt, line) => { if (!guide()) return; spot(targets, arrowAt, null, { noArrow: true }); if (!told[key]) { told[key] = 1; radio(line); } };
       window.__T = T; const r = { q: `${F.hid}-T${k + 1}`, hero: F.hid, type: T.type, first_try: 1, wrong: 0, wrong_skill: 0 };
       const lines = [...root.querySelectorAll('.pb-chat .ln')];
       /* 28 Nov, for the report book: the task, the right answer and Mr. Monkey's line */
@@ -323,6 +328,7 @@ export function createPhoneBattle(o) {
       // ---- choosing a skill (the command wheel) ----
       const wheel = async () => {
         clearLines(); if (!r.demo) await wait(r.wrong_skill ? 0 : 900); stepOn(1); q(`${icon(ACT[T.type].icon)} ` + esc(ACT[T.type].name) + ' เลือกอาวุธที่แก้ท่านี้');
+        guideStep('wheel', ['#pbTurn', '.pb-box'], '#pbCmds', 'ขั้น 2: เลือกอาวุธที่แก้ท่านี้ ดูป้ายรูปที่ตรงกับท่าของไวรัส');
         const list = S.skills, show = r.demo || (LV.weak === 'always' && r.wrong_skill >= 1) || r.wrong_skill >= 2;   // the answer is only revealed after real effort
         $('#pbCmds').innerHTML = `<div class="sks">` + list.map((t, i) => { const K = SKILLS[t], noF = t === 'fog' && S.focus < 1, tip = show && t === T.type;
           return `<button class="sk ${tip ? 'weak' : ''}" data-t="${t}" ${noF ? 'disabled' : ''} style="--d:${i * 60}ms"><u>${icon(K.icon)}</u><strong>${esc(K.name)}</strong><span>${esc(K.sub.split(': ').pop())}${t === 'fog' ? ' · ใช้ FOCUS 1' : ''}</span><em class="vs">แก้ ${icon(ACT[t].icon)}</em></button>`; }).join('') + `</div>`;
@@ -344,6 +350,7 @@ export function createPhoneBattle(o) {
       const tried = new Set();
       const choose = () => {
         stepOn(2); q(esc(T.q));
+        guideStep('choose', ['#pbChat', '.pb-box'], '#pbQ', 'ขั้น 3: อ่านแชททางซ้าย แล้วเลือกข้อที่ความหมายตรงกับแชท');
         $('#pbCmds').innerHTML = `<div class="used">${icon(SKILLS[T.type].icon)} ${esc(SKILLS[T.type].name)}</div><div class="mvs">` + order.map((m, i) => `<button class="mv" data-m="${m}" ${tried.has(m) ? 'disabled' : ''} style="--d:${i * 70}ms"><u>${ABC[i]}</u><span>${esc(T.opts[m][0])}</span></button>`).join('') + '</div>';
         $('#pbCmds').querySelectorAll('.mv').forEach(b => b.onclick = async () => {
           o.ui.sfx.click(); const m = +b.dataset.m; $('#pbCmds').querySelectorAll('.mv').forEach(x => x.disabled = true);
@@ -354,6 +361,7 @@ export function createPhoneBattle(o) {
       // ---- tap the two lines that only make sense together ----
       const connect = (proof = false) => {
         stepOn(2); q('👆 ' + esc(proof ? T.proofQ : T.q) + ' <b class="cnt">0/2</b>');
+        guideStep('connect' + (proof ? 'p' : ''), ['#pbChat', '#pbQ'], '#pbChat', 'ขั้น 3: แตะ 2 บรรทัดในแชททางซ้ายที่ช่วยกันตอบโจทย์');
         if (proof) $('#pbCmds').innerHTML = `<div class="used">✔ ${esc(T.opts.find(x => x[1] === 1)[0])}</div>`;
         root.classList.add('aiming'); const sel = [];
         if (!$('#pbCmds .aimhint')) $('#pbCmds').insertAdjacentHTML('beforeend', '<p class="aimhint">👈 แตะ 2 บรรทัดในแชทให้ตรงกับโจทย์</p>');
@@ -430,7 +438,7 @@ export function createPhoneBattle(o) {
     for (let k = 0; k < FLOORS.length; k++) {
       const F = FLOORS[k];
       const out = await floor(F, k);
-      if (out === 'lost') { root.remove(); root = null; if (onLose) await onLose(F); S.hp = 100; k--; continue; }
+      if (out === 'lost') { spotOff(); root.remove(); root = null; if (onLose) await onLose(F); S.hp = 100; k--; continue; }
       results.push(...out); o.log('floor_done', { floor: k + 1, first_try: out.filter(x => x.first_try).length });
       if (k < FLOORS.length - 1) { await levelUp(FLOORS[k + 1]); await bridge(F, FLOORS[k + 1]); }
       root.classList.add('out'); await wait(380); root.remove(); root = null;

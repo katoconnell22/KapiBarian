@@ -26,9 +26,27 @@ To check it is live, open the Web app URL in a browser. It should say "KapiBaria
 
 If you change `Code.gs` later, use **Deploy > Manage deployments > Edit > New version**. The URL stays the same.
 
-## Class codes
+### 29 Nov changes to `Code.gs` (paste it again and deploy a new version)
 
-Add `?class=` to the link you give each class, for example `index.html?class=M1-3`. The code is remembered on that device for the rest of the game and saved with every row.
+* `misses` is always a number. Game 1 used to send the names it picked, which showed up as junk like `barami0`. The game now also sends `misses` as a number, so new rows are right even before the script is updated.
+* Game 1 now fills `help_level`: 1 = easy report card (3 rows, most help), 2 = middle (4 rows), 3 = hard (5 rows), the same "1 = most help" meaning as Games 2 to 4.
+* After pasting: **Deploy > Manage deployments > (pencil) Edit > Version: New version > Deploy**. Run `testWrite` once to see a Game 1 test row, then delete the test rows.
+
+## Class codes (do this, or the `class` column stays empty)
+
+The game cannot know the class by itself. **Every link you hand out must end with `?class=` and a code**, for example:
+
+```
+https://<your-site>/index.html?class=M1-3
+https://<your-site>/index.html?class=M2-1
+```
+
+* One link per class (or per group). Use short codes without spaces: `M1-3`, `M2-1`, `groupA`.
+* The first page a student opens with the code saves it on that device (`localStorage.kapi_class`), so it is kept when they move to the next game, close the tab or come back the next day. Any page works (`s2.html?class=M1-3` too).
+* A new code on a later link replaces the old one. To check a device, open the browser console and run `localStorage.kapi_class`.
+* QR codes: make the QR from the full link including `?class=...`.
+* `CLASS_CODE` in `game/config.js` is only a fallback for devices that never opened a link with a code. Leave it empty unless the whole build is for one class.
+* Rows from before this fix have an empty class. The `player_id` column still joins one device's scenes.
 
 ## Notes
 
