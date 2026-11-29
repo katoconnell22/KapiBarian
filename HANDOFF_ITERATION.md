@@ -33,8 +33,10 @@ Read HANDOFF.md first for how the project works. This file is the to-do list fro
 * Make hearts kinder: `st.hearts = 4` in `s2.js` (~848); the rules are explained around line ~993. Consider 5 hearts or only losing a heart on the 3rd miss.
 * Hardest items in the data: B4, R1-3, R1-6 (board round). Check their wording.
 
-### 4. Explain the phone battle (one player "confused in the phone battle")
-* Make the first turn a guided turn: point at the virus move, then the skill that beats it, then the chat line. Code: `game/phonebattle.js`.
+### 4. Phone battle still confusing (one player "confused in the phone battle")
+* There is ALREADY a guided first battle: Kapi plays the first turn as a worked example, then a spotlight dims the screen and points at what to press (`o.demo`, `spot()` in `game/phonebattle.js`, ~line 77 and ~288 to 376). Do not build a new one.
+* Instead, find out where it still confuses: ask the player, or watch someone play on a phone. Likely spots: the 3-step order (pick skill, then answer, then tap evidence) and small text on short phone screens.
+* Cheap fixes: show "Step 1/2/3" bigger, keep the spotlight on for the whole first floor, and check the panel on a 750x400 screen.
 
 ### 5. Back button in dialogue (Ben skipped lines by accident)
 * Add a small "back" button to the dialogue box that shows the previous line. Code: `ui.say()` in `game/ui.js`.
