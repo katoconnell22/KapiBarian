@@ -1,4 +1,4 @@
-# KapiBarian
+# Capiwarrior: Anti-Fraud Adventure
 
 3D mobile reading literacy game (PISA 2018: Locate, Understand, Evaluate and reflect) for Thai students in Grades 7 to 8 (ม.1 to ม.2).
 Learning About Learning (5606309) final project.
